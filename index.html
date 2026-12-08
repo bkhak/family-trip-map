@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리가족 여행지도</title>
+<style>
+  html, body { height: 100%; margin: 0; font-family: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; }
+  #map { position: absolute; inset: 0; }
+  #years { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 2; display: flex; gap: 6px; overflow-x: auto; }
+  #years button { flex: none; border: 0; border-radius: 18px; padding: 8px 14px; background: #fff;
+                  box-shadow: 0 1px 4px rgba(0,0,0,.2); font-size: 15px; }
+  #years button.on { background: #14181f; color: #fff; }
+  #card { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; display: none; max-height: 55%;
+          overflow: auto; background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+  #card h2 { margin: 0 0 4px; font-size: 20px; }
+  .meta { color: #555; font-size: 14px; }
+  .album { display: block; margin: 12px 0; padding: 12px; border-radius: 10px; text-align: center;
+           background: #ff4a1c; color: #fff; font-weight: 700; text-decoration: none; }
+  .pin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); cursor: pointer; }
+  .stop { min-width: 22px; height: 22px; border-radius: 11px; border: 2px solid #fff; background: #14181f;
+          color: #fff; font: 700 12px/22px sans-serif; text-align: center; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="years"></div>
+<div id="card"></div>
+
+<!-- 카카오 JavaScript 키(REST 키 아님). 이 페이지 주소가 카카오 앱의 JavaScript SDK 도메인에 등록돼 있어야 함 -->
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=9ee188e0e53cff8948ed2c80e46bf725&autoload=false&libraries=services,clusterer"></script>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbxwcZjoQempbnjDMSamwRUfq-LneajdnTUB0TN8PzMULDLxCu-dvRYYu9pS2LlPc_A/exec';      // Apps Script 웹 앱 URL
+const TOKEN = new URLSearchParams(location.hash.slice(1)).get('t') || '';  // 가족 링크: …/#t=VIEW_TOKEN
+const COLORS = ['#ff4a1c', '#1f6fd6', '#16a37b', '#b04ad6', '#e0a100', '#e0457b'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+kakao.maps.load(async () => {
+  const map = new kakao.maps.Map(document.getElementById('map'),
+    { center: new kakao.maps.LatLng(36.4, 127.9), level: 13 });
+  const clusterer = new kakao.maps.MarkerClusterer({ map, averageCenter: true, minLevel: 10 });
+  const geocoder = new kakao.maps.services.Geocoder();
+  const card = document.getElementById('card');
+  let route = null, stops = [];
+
+  const fail = msg => { card.style.display = 'block'; card.textContent = msg; };
+  if (!TOKEN) return fail('가족 링크(주소 끝 #t=…)로 열어 주세요.');
+  let data;
+  try {
+    const res = await fetch(`${API}?action=trips&token=${encodeURIComponent(TOKEN)}`);
+    data = await res.json();
+  } catch (err) {
+    return fail('여행 데이터를 불러오지 못했습니다. 웹 앱 배포 상태와 API 주소를 확인하세요.');
+  }
+  if (data.error) return fail('링크가 올바르지 않습니다.');
+  const trips = data.trips.filter(t => t.center_lat !== '');
+  const places = data.places;
+
+  const pt = (lat, lng) => new kakao.maps.LatLng(Number(lat), Number(lng));
+  const fit = latlngs => {
+    if (!latlngs.length) return;
+    const b = new kakao.maps.LatLngBounds();
+    latlngs.forEach(x => b.extend(x));
+    map.setBounds(b);
+  };
+  const clearTrip = () => { if (route) route.setMap(null); stops.forEach(o => o.setMap(null)); stops = []; };
+
+  function showYear(year) {
+    clusterer.clear();
+    const list = trips.filter(t => !year || String(t.start_date).startsWith(year));
+    clusterer.addMarkers(list.map((t, i) => {
+      const el = document.createElement('div');
+      el.className = 'pin';
+      el.style.background = COLORS[i % COLORS.length];
+      el.title = t.title;
+      el.onclick = () => openTrip(t);
+      return new kakao.maps.CustomOverlay({ position: pt(t.center_lat, t.center_lng), content: el, clickable: true });
+    }));
+    fit(list.map(t => pt(t.center_lat, t.center_lng)));
+  }
+
+  function openTrip(t) {
+    clearTrip();
+    const ps = places.filter(p => p.trip_id === t.trip_id).sort((a, b) => a.seq - b.seq);
+    const path = ps.map(p => pt(p.lat, p.lng));
+    if (path.length > 1) {
+      route = new kakao.maps.Polyline({ path, strokeWeight: 4, strokeColor: '#ff4a1c', strokeOpacity: 0.85 });
+      route.setMap(map);
+    }
+    stops = ps.map(p => {
+      const el = document.createElement('div');
+      el.className = 'stop';
+      el.textContent = p.seq;
+      el.onclick = () => openPlace(t, p);
+      const o = new kakao.maps.CustomOverlay({ position: pt(p.lat, p.lng), content: el, clickable: true });
+      o.setMap(map);
+      return o;
+    });
+    fit(path);
+    card.innerHTML = `
+      <h2>${esc(t.title)}</h2>
+      <div class="meta">${esc(t.start_date)} ~ ${esc(t.end_date)} · ${esc(t.members)} · 장소 ${ps.length}곳</div>
+      ${t.summary ? `<p>${esc(t.summary)}</p>` : ''}
+      ${t.album_url ? `<a class="album" href="${esc(t.album_url)}" target="_blank" rel="noopener">공유 앨범 열기</a>` : ''}
+      <ol>${ps.map(p => `<li>${esc(p.name)} <span class="meta">${esc(String(p.arrive).slice(5))} · 사진 ${esc(p.photos)}장</span></li>`).join('')}</ol>`;
+    card.style.display = 'block';
+  }
+
+  function openPlace(t, p) {
+    card.innerHTML = `
+      <h2>${esc(p.name)}</h2>
+      <div class="meta">${esc(p.arrive)} ~ ${esc(String(p.leave).slice(11))} · 사진 ${esc(p.photos)}장 · ${esc(p.kind)}</div>
+      <div class="meta" id="addr">주소 확인 중…</div>
+      ${t.album_url ? `<a class="album" href="${esc(t.album_url)}" target="_blank" rel="noopener">이 날 사진 보기</a>` : ''}
+      <button id="back">여행으로 돌아가기</button>`;
+    document.getElementById('back').onclick = () => openTrip(t);
+    // 카카오 로컬 결과는 화면에만 보여 주고 저장하지 않는다(카카오맵 API 데이터 저장 금지 정책)
+    geocoder.coord2Address(Number(p.lng), Number(p.lat), (r, status) => {
+      const el = document.getElementById('addr');
+      if (!el) return;
+      el.textContent = status === kakao.maps.services.Status.OK
+        ? (r[0].road_address ? r[0].road_address.address_name : r[0].address.address_name)
+        : '주소 정보 없음';
+    });
+  }
+
+  kakao.maps.event.addListener(map, 'click', () => { card.style.display = 'none'; clearTrip(); });
+
+  const years = [...new Set(trips.map(t => String(t.start_date).slice(0, 4)))].sort().reverse();
+  const bar = document.getElementById('years');
+  bar.innerHTML = ['전체', ...years].map(y => `<button data-y="${y === '전체' ? '' : y}">${y}</button>`).join('');
+  bar.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    showYear(b.dataset.y);
+  };
+  bar.firstElementChild.classList.add('on');
+  showYear('');
+});
+</script>
+</body>
+</html>
