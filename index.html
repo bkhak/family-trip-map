@@ -2,143 +2,769 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="여행지도">
+<meta name="theme-color" content="#ffffff">
 <title>우리가족 여행지도</title>
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-  html, body { height: 100%; margin: 0; font-family: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; }
-  #map { position: absolute; inset: 0; }
-  #years { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 2; display: flex; gap: 6px; overflow-x: auto; }
-  #years button { flex: none; border: 0; border-radius: 18px; padding: 8px 14px; background: #fff;
-                  box-shadow: 0 1px 4px rgba(0,0,0,.2); font-size: 15px; }
-  #years button.on { background: #14181f; color: #fff; }
-  #card { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; display: none; max-height: 55%;
-          overflow: auto; background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
-  #card h2 { margin: 0 0 4px; font-size: 20px; }
-  .meta { color: #555; font-size: 14px; }
-  .album { display: block; margin: 12px 0; padding: 12px; border-radius: 10px; text-align: center;
-           background: #ff4a1c; color: #fff; font-weight: 700; text-decoration: none; }
-  .pin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); cursor: pointer; }
-  .stop { min-width: 22px; height: 22px; border-radius: 11px; border: 2px solid #fff; background: #14181f;
-          color: #fff; font: 700 12px/22px sans-serif; text-align: center; cursor: pointer; }
+/* 우리가족 여행지도 대시보드 — 상단 앱 바, 하단 탭(지도·여행·설정) */
+:root{--acc:#ff4a1c;--ink:#14181f;--soft:#6b7280;--bg:#f4f3f0;--card:#fff;--line:#e7e4de;--tint:#f8f7f4;
+  --sky1:#ffe3d3;--sky2:#fff7f1;--sun:#ffb36b;--far:#c9d8e6;--near:#9cc2ad;--sea:#9fcbea;--shadow:0 6px 24px rgba(20,24,31,.12)}
+@media (prefers-color-scheme:dark){:root{--ink:#eef0f3;--soft:#9aa3ae;--bg:#0f1216;--card:#181c22;--line:#2a3038;--tint:#1e232a;
+  --sky1:#24324a;--sky2:#141a24;--sun:#f2c46d;--far:#2d3b4d;--near:#2c4a3e;--sea:#1d3a55;--shadow:0 6px 24px rgba(0,0,0,.5)}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.bar{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:var(--card);border-bottom:1px solid var(--line);z-index:5}
+.appicon{width:42px;height:42px;border-radius:12px;flex:none;object-fit:cover;box-shadow:0 2px 8px rgba(0,0,0,.15);background:var(--acc)}
+.ttl{display:flex;flex-direction:column;line-height:1.25}
+.ttl b{font-size:18px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl small{font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{margin-left:auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--tint);display:grid;place-items:center}
+.iconbtn.spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+
+main{position:relative;overflow:hidden}
+.view{position:absolute;inset:0;overflow:auto;display:none;-webkit-overflow-scrolling:touch}
+.view.on{display:block}
+#v-map{overflow:hidden}
+#map{position:absolute;inset:0;background:var(--tint)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{min-height:58px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--soft)}
+.tabs button svg{width:24px;height:24px}
+.tabs button.on{color:var(--acc)}
+.tabs button.on svg{stroke-width:2.2}
 </style>
 </head>
 <body>
-<div id="map"></div>
-<div id="years"></div>
-<div id="card"></div>
+<div id="app">
+  <header class="bar">
+    <img class="appicon" id="hdIcon" alt="">
+    <div class="ttl"><b id="hdTitle">우리가족 여행지도</b><small id="hdSub">함께 다녀온 곳을 한 장의 지도에</small></div>
+    <button class="iconbtn" id="btnReload" aria-label="새로고침"><svg class="i"><use href="#i-refresh"/></svg></button>
+  </header>
 
-<!-- 카카오 JavaScript 키(REST 키 아님). 이 페이지 주소가 카카오 앱의 JavaScript SDK 도메인에 등록돼 있어야 함 -->
-<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=9ee188e0e53cff8948ed2c80e46bf725&autoload=false&libraries=services,clusterer"></script>
+  <main>
+<style>
+.chips{position:absolute;top:10px;left:10px;right:10px;z-index:3;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:7px 14px;font-size:14px;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.fab{position:absolute;right:12px;z-index:3;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center}
+#fabAll{top:58px}
+.maperr{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;z-index:2;background:var(--tint)}
+.maperr.on{display:grid}
+.maperr p{max-width:30ch;color:var(--soft)}
+.pin{position:relative;border:0;background:none;padding:0;width:38px;height:46px;transform:translateY(2px);filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.pin svg{position:absolute;inset:0;width:38px;height:46px}
+.pin .g{position:absolute;left:9px;top:8px;width:20px;height:20px;color:#fff}
+.pin .g svg{position:static;width:20px;height:20px;stroke:#fff;stroke-width:2}
+.pin.sel{transform:scale(1.18) translateY(-2px)}
+.stop{min-width:26px;height:26px;border-radius:13px;border:2.5px solid #fff;background:var(--c);color:#fff;font:800 12.5px/21px sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer;padding:0 4px}
+.sheet{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;background:var(--card);border-radius:20px;box-shadow:var(--shadow);max-height:56%;display:none;flex-direction:column;overflow:hidden}
+.sheet.on{display:flex}
+.sheet .grab{border:0;background:none;padding:8px 0 2px;display:grid;place-items:center}
+.sheet .grab i{width:38px;height:5px;border-radius:3px;background:var(--line)}
+.sheet .body{overflow:auto;padding:0 16px 16px}
+.sheet.min .body .more{display:none}
+.sh-head{display:flex;gap:12px;align-items:center;padding:4px 0 10px}
+.sh-head h2{margin:0;font-size:19px;letter-spacing:-.02em;line-height:1.25}
+.sh-head .x{margin-left:auto;flex:none;width:36px;height:36px;border-radius:10px;border:0;background:var(--tint);display:grid;place-items:center}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--soft);font-size:13.5px;align-items:center}
+.meta span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.meta svg.i{width:15px;height:15px}
+.sum{margin:10px 0;font-size:14.5px;line-height:1.6;background:var(--tint);border-radius:12px;padding:10px 12px}
+.sum b{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--soft);margin-bottom:2px}
+.btns{display:flex;gap:8px;margin:12px 0}
+.btn{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:14.5px;text-decoration:none;color:var(--ink);padding:0 12px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.dim{color:var(--soft);font-weight:600}
+.btn.danger{color:#e5484d}
+.btn:disabled{opacity:.55}
+.stops{list-style:none;margin:6px 0 0;padding:0}
+.stops li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.stops li div{flex:1}
+.stops li b{display:block;font-size:15px}
+.stops li small{color:var(--soft);font-size:12.5px}
+.stops .n{flex:none;font-weight:800;font-size:13px;color:var(--soft)}
+.kind{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;background:var(--k)}
+.kind svg.i{width:19px;height:19px;stroke-width:2}
+.stamp{flex:none;width:56px;height:56px;border-radius:16px;position:relative;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 70%,#000))}
+.stamp svg.i{width:26px;height:26px;stroke-width:1.9}
+.stamp em{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font:800 10.5px/1 sans-serif;font-style:normal;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:3px 5px;white-space:nowrap}
+.who{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;background:var(--tint);border-radius:12px;padding:3px 9px}
+.who i{width:8px;height:8px;border-radius:4px;background:var(--m)}
+</style>
+    <section class="view on" id="v-map">
+      <div id="map"></div>
+      <div class="maperr" id="mapErr"><div>
+        <svg viewBox="0 0 120 90" width="150" aria-hidden="true"><rect x="10" y="14" width="100" height="62" rx="10" style="fill:var(--card);stroke:var(--line)"/><path d="M10 52 40 34l22 16 18-10 30 20" style="fill:none;stroke:var(--far);stroke-width:4"/><circle cx="84" cy="32" r="8" style="fill:var(--acc)"/></svg>
+        <h3>지도를 불러오지 못했어요</h3><p id="mapErrMsg">카카오 JavaScript 키와 도메인 등록을 확인하세요. 여행 탭은 그대로 쓸 수 있어요.</p></div></div>
+      <div class="chips" id="yearsMap"></div>
+      <button class="fab" id="fabAll" aria-label="전체 여행 보기"><svg class="i"><use href="#i-target"/></svg></button>
+      <div class="sheet" id="sheet"><button class="grab" id="grab" aria-label="카드 접기"><i></i></button><div class="body" id="sheetBody"></div></div>
+    </section>
+
+<style>
+.hero{position:relative;height:168px;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .st{position:absolute;left:18px;top:18px;right:18px}
+.hero .st b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.hero .st span{font-size:14px;font-weight:600;color:var(--ink);opacity:.75}
+.pad{padding:12px 14px 28px;max-width:760px;margin:0 auto}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 12px;margin-bottom:10px}
+.search input{flex:1;border:0;background:none;outline:0;min-height:44px;font-size:16px}
+.row-chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none}
+.row-chips::-webkit-scrollbar{display:none}
+.row-chips .chip{box-shadow:none}
+.trip{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;cursor:pointer}
+.trip .tm{flex:1}
+.trip h3{margin:0 0 4px;font-size:16.5px;letter-spacing:-.02em;line-height:1.3}
+.trip .sum{margin:8px 0 0;padding:0;background:none;color:var(--soft);font-size:13.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.trip .acts{display:flex;gap:6px;margin-top:10px}
+.trip .acts button,.trip .acts a{flex:none;width:38px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--tint);display:grid;place-items:center;color:var(--ink)}
+.trip .acts .go{flex:1 1 auto;width:auto;min-width:0;padding:0 10px;gap:4px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:13.5px;font-weight:700;color:var(--acc)}
+.trip .acts a.off{opacity:.35;pointer-events:none}
+.empty{text-align:center;padding:28px 16px;color:var(--soft)}
+.empty h3{color:var(--ink);margin:8px 0 4px}
+</style>
+    <section class="view" id="v-list">
+      <div class="hero">
+        <svg viewBox="0 0 400 168" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs>
+          <rect width="400" height="168" fill="url(#sky)"/>
+          <circle cx="330" cy="50" r="22" style="fill:var(--sun)"/>
+          <path d="M0 118 60 78l44 28 56-46 62 50 48-24 60 28 70-32v86H0Z" style="fill:var(--far)"/>
+          <path d="M0 134 48 108l48 22 54-30 60 32 52-16 58 24 80-18v46H0Z" style="fill:var(--near)"/>
+          <path d="M0 146h400v22H0Z" style="fill:var(--sea)"/>
+          <path d="M24 154q10-4 20 0t20 0M164 158q10-4 20 0t20 0M300 155q10-4 20 0t20 0" stroke="#fff" opacity=".6" fill="none"/>
+          <path d="M70 124C120 70 196 140 252 90s84-22 104 4" style="stroke:var(--acc)" stroke-width="2.6" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>
+          <path d="M70 126s-7-7-7-12a7 7 0 1 1 14 0c0 5-7 12-7 12z" style="fill:var(--acc)"/><circle cx="70" cy="114" r="2.6" fill="#fff"/>
+          <path d="M356 96s-7-7-7-12a7 7 0 1 1 14 0c0 5-7 12-7 12z" style="fill:var(--acc)"/><circle cx="356" cy="84" r="2.6" fill="#fff"/>
+        </svg>
+        <div class="st"><b id="statMain">여행 0번</b><span id="statSub">아직 기록이 없어요</span></div>
+      </div>
+      <div class="pad">
+        <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="여행·장소 이름으로 찾기" autocomplete="off"></label>
+        <div class="row-chips" id="yearsList"></div>
+        <div id="list"></div>
+      </div>
+    </section>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 4px;font-size:16.5px;display:flex;align-items:center;gap:8px}
+.card p.d{margin:0 0 12px;color:var(--soft);font-size:13.5px}
+.prev{display:flex;align-items:center;gap:14px;background:var(--tint);border-radius:16px;padding:14px;margin-bottom:14px}
+.prev img{width:72px;height:72px;border-radius:18px;object-fit:cover;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.prev b{display:block;font-size:18px;letter-spacing:-.02em}
+.prev small{color:var(--soft)}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.fld input,.fld select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
+.fld input:focus,.fld select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.fld em{display:block;font-style:normal;font-size:12.5px;color:var(--soft);margin-top:5px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.sw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.sw button{width:100%;aspect-ratio:1;border-radius:50%;border:3px solid var(--card);background:var(--s);box-shadow:0 0 0 1px var(--line)}
+.sw button.on{box-shadow:0 0 0 2.5px var(--ink)}
+.icons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.icons button{border:0;padding:0;background:none;border-radius:14px;aspect-ratio:1;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.icons button.on{box-shadow:0 0 0 3px var(--ink)}
+.icons img{width:100%;height:100%;display:block}
+.steps{margin:0;padding-left:20px;font-size:14px}
+.steps li{margin:4px 0}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.kv span:last-child{color:var(--soft);text-align:right;overflow-wrap:anywhere}
+.ok{color:#16a37b}.no{color:#e5484d}
+</style>
+    <section class="view" id="v-set"><div class="pad" id="setBody"></div></section>
+
+<style>
+.connect{max-width:420px;margin:0 auto;padding:36px 20px;text-align:center}
+.connect h2{margin:14px 0 6px;font-size:22px}
+.connect p{color:var(--soft)}
+</style>
+    <section class="view" id="v-connect"><div class="connect">
+      <svg viewBox="0 0 160 120" width="180" aria-hidden="true"><rect x="22" y="40" width="116" height="66" rx="12" style="fill:var(--acc)"/><path d="M58 40V30a8 8 0 0 1 8-8h28a8 8 0 0 1 8 8v10" style="fill:none;stroke:var(--ink);stroke-width:6"/><path d="M52 52v42M108 52v42" stroke="#fff" stroke-width="5" opacity=".6"/><circle cx="46" cy="108" r="7" style="fill:var(--ink)"/><circle cx="114" cy="108" r="7" style="fill:var(--ink)"/></svg>
+      <h2>여행지도에 연결하기</h2>
+      <p>가족 링크(…/#t=…)를 붙여 넣거나, 보기용 토큰만 넣어도 됩니다.</p>
+      <label class="fld" style="text-align:left"><span>가족 링크 또는 토큰</span><input id="cnIn" placeholder="https://…github.io/…/#t=…" autocomplete="off"></label>
+      <button class="btn pri" id="cnBtn" style="width:100%">연결</button>
+    </div></section>
+  </main>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="map" class="on"><svg class="i"><use href="#i-map"/></svg>지도</button>
+    <button data-tab="list"><svg class="i"><use href="#i-bag"/></svg>여행</button>
+    <button data-tab="set"><svg class="i"><use href="#i-sliders"/></svg>설정</button>
+  </nav>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;z-index:20;background:rgba(10,12,16,.45);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.modal .box{width:100%;max-width:520px;background:var(--card);border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));max-height:88%;overflow:auto}
+.modal h3{margin:0 0 12px;font-size:18px;display:flex;align-items:center;gap:8px}
+.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kinds button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;font-weight:600}
+.kinds button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--card);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;display:none;max-width:90vw}
+.toast.on{display:block}
+</style>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z M9 4v13.5 M15 6.5V20"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7 M8 7v13 M16 7v13"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9 M17 7h3 M4 17h3 M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7 M20 4v5h-5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3 M12 19v3 M2 12h3 M19 12h3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17 M8 3v4 M16 3v4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5 M16 4.8a3.2 3.2 0 0 1 0 6.3 M21 20c0-2.6-1.7-4.6-4-5.2"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 15.5-5-4.5-8.5 8"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z M14.5 7.5l3 3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16 M9.5 7V4.5h5V7 M6 7l1 13h10l1-13 M10 11v5.5 M14 11v5.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12 M18 6 6 18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9 M16 7l3 3 M14 9l2 2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4 M7 9l5-5 5 5 M4 20h16"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="k-숙소" viewBox="0 0 24 24"><path d="M3 18.5V6 M3 14h18v4.5 M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/></symbol>
+  <symbol id="k-식당" viewBox="0 0 24 24"><path d="M7 3v8 M4.5 3v5a2.5 2.5 0 0 0 5 0V3 M7 11v10 M17 3c-2 0-3.5 2.3-3.5 5.5S15 13 17 13v8 M17 3v18"/></symbol>
+  <symbol id="k-카페" viewBox="0 0 24 24"><path d="M4 9.5h12v4.5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16 M8 3.5c0 1-1 1.5-1 2.5s1 1.5 1 2.5 M12 3.5c0 1-1 1.5-1 2.5s1 1.5 1 2.5"/></symbol>
+  <symbol id="k-관광지" viewBox="0 0 24 24"><path d="M8.2 6.5 9.6 4.5h4.8l1.4 2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+  <symbol id="k-자연" viewBox="0 0 24 24"><path d="M2.5 19.5 9 9.5l4 6 2.6-3.6 6 7.6z"/><circle cx="17" cy="6.5" r="2.2"/></symbol>
+  <symbol id="k-체험" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+  <symbol id="k-쇼핑" viewBox="0 0 24 24"><path d="M5 8h14l-1.1 12H6.1z M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+  <symbol id="k-기타" viewBox="0 0 24 24"><path d="M12 21.5s6.5-5.8 6.5-11a6.5 6.5 0 0 0-13 0c0 5.2 6.5 11 6.5 11z"/><circle cx="12" cy="10.5" r="2.4"/></symbol>
+</svg>
+
 <script>
-const API = 'https://script.google.com/macros/s/AKfycbxwcZjoQempbnjDMSamwRUfq-LneajdnTUB0TN8PzMULDLxCu-dvRYYu9pS2LlPc_A/exec';      // Apps Script 웹 앱 URL
-const TOKEN = new URLSearchParams(location.hash.slice(1)).get('t') || '';  // 가족 링크: …/#t=VIEW_TOKEN
-const COLORS = ['#ff4a1c', '#1f6fd6', '#16a37b', '#b04ad6', '#e0a100', '#e0457b'];
-const esc = s => String(s ?? '').replace(/[&<>"']/g,
-  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+{
+/* ① 여기 두 값만 바꾸면 됩니다 */
+const CONFIG = {
+  API: 'https://script.google.com/macros/s/AKfycbxwcZjoQempbnjDMSamwRUfq-LneajdnTUB0TN8PzMULDLxCu-dvRYYu9pS2LlPc_A/exec',   // Apps Script 웹 앱 URL
+  KAKAO_KEY: '9ee188e0e53cff8948ed2c80e46bf725'                                     // 카카오 JavaScript 키 (REST 키 아님)
+};
+const VERSION = '2.0 (2026-12-09)';
 
-kakao.maps.load(async () => {
-  const map = new kakao.maps.Map(document.getElementById('map'),
-    { center: new kakao.maps.LatLng(36.4, 127.9), level: 13 });
-  const clusterer = new kakao.maps.MarkerClusterer({ map, averageCenter: true, minLevel: 10 });
-  const geocoder = new kakao.maps.services.Geocoder();
-  const card = document.getElementById('card');
-  let route = null, stops = [];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = (id, cls = 'i') => `<svg class="${cls}"><use href="#${id}"/></svg>`;
+const LS = {
+  get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+  set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
+};
+const KINDS = ['숙소', '식당', '카페', '관광지', '자연', '체험', '쇼핑', '기타'];
+const KCOL = { 숙소: '#7c5cff', 식당: '#ff7a1a', 카페: '#a0662b', 관광지: '#1f6fd6', 자연: '#16a37b', 체험: '#e0457b', 쇼핑: '#b04ad6', 기타: '#6b7280' };
+const PALETTE = ['#ff4a1c', '#1f6fd6', '#16a37b', '#b04ad6', '#e0a100', '#e0457b', '#0f9bb5', '#7c5cff'];
+const SWATCH = ['#ff4a1c', '#e0457b', '#b04ad6', '#1f6fd6', '#0f9bb5', '#16a37b', '#e0a100', '#14181f'];
+const DEF_APP = { app_title: '우리가족 여행지도', app_subtitle: '함께 다녀온 곳을 한 장의 지도에', app_icon: 'pin', app_color: '#ff4a1c', app_icon_img: '' };
 
-  const fail = msg => { card.style.display = 'block'; card.textContent = msg; };
-  if (!TOKEN) return fail('가족 링크(주소 끝 #t=…)로 열어 주세요.');
-  let data;
+/* 홈 화면 아이콘 모양 6가지 (24칸 격자, 흰색) — C는 배경색으로 바뀜 */
+const GLYPH = {
+  pin: '<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="#fff"/><circle cx="12" cy="10" r="2.8" fill="C"/>',
+  plane: '<path fill="#fff" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/>',
+  bag: '<rect x="3.5" y="7" width="17" height="13.5" rx="2.6" fill="#fff"/><path d="M8.8 7V5.3c0-.8.6-1.4 1.4-1.4h3.6c.8 0 1.4.6 1.4 1.4V7" stroke="#fff" stroke-width="1.7" fill="none"/><path d="M8.3 9.6v8.4M15.7 9.6v8.4" stroke="C" stroke-width="1.5" stroke-linecap="round"/>',
+  mount: '<circle cx="17" cy="6.3" r="2.5" fill="#fff"/><path d="M1.5 19.5 8.5 9l4.2 6.2 2.6-3.7 7.2 8z" fill="#fff"/><path d="M2 21.6h20" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
+  camera: '<path d="M8.2 6.5 9.6 4.5h4.8l1.4 2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2z" fill="#fff"/><circle cx="12" cy="13" r="4.2" fill="C"/><circle cx="12" cy="13" r="2.3" fill="#fff"/>',
+  compass: '<circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2.2"/><path d="m15.9 8.1-2.5 5.3-5.3 2.5 2.5-5.3z" fill="#fff"/><circle cx="12" cy="12" r="1.2" fill="C"/>'
+};
+const iconSvg = (key, color) => `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient></defs><rect width="180" height="180" fill="${color}"/><rect width="180" height="180" fill="url(#s)"/><g transform="translate(30 28) scale(5)">${(GLYPH[key] || GLYPH.pin).replace(/"C"/g, `"${color}"`)}</g></svg>`;
+const svgUrl = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+function pngFromSvg(svg) {                                 // 홈 화면 아이콘은 PNG가 안전
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      try { const c = document.createElement('canvas'); c.width = c.height = 180; c.getContext('2d').drawImage(img, 0, 0, 180, 180); res(c.toDataURL('image/png')); }
+      catch (e) { res(''); }
+    };
+    img.onerror = () => res('');
+    img.src = svgUrl(svg);
+  });
+}
+
+const S = { token: '', edit: '', editName: '', data: null, year: '', q: '', tab: 'map', map: null, clu: null, geo: null,
+  route: null, stops: [], current: null, draft: null, sheetMin: false };
+
+/* ---------- 연결 정보 ---------- */
+function readLink(text) {
+  const h = String(text || '').includes('#') ? String(text).split('#')[1] : '';
+  const p = new URLSearchParams(h);
+  return { t: p.get('t') || (h ? '' : String(text || '').trim()), k: p.get('k') || '' };
+}
+function boot() {
+  const { t, k } = readLink(location.hash ? location.href : '');
+  if (t) LS.set('ftm_token', t);
+  if (k) LS.set('ftm_edit', k);
+  S.token = LS.get('ftm_token');
+  S.edit = LS.get('ftm_edit');
+  S.editName = LS.get('ftm_edit_name');
+  applyApp(Object.assign({}, DEF_APP, safeJSON(LS.get('ftm_app'))));
+  if (!S.token) return setTab('connect');
+  loadKakao();
+  load();
+}
+const safeJSON = s => { try { return JSON.parse(s) || {}; } catch (e) { return {}; } };
+
+/* ---------- 서버 ---------- */
+async function apiGet(params) {
+  const u = new URL(CONFIG.API);
+  Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
+  const r = await fetch(u.toString());
+  return r.json();
+}
+async function apiPost(action, body) {                     // text/plain으로 보내 CORS 사전 요청을 피함
+  const r = await fetch(CONFIG.API, { method: 'POST', body: JSON.stringify(Object.assign({ action, token: S.edit }, body)) });
+  return r.json();
+}
+async function load(keepView) {
+  $('#btnReload').classList.add('spin');
   try {
-    const res = await fetch(`${API}?action=trips&token=${encodeURIComponent(TOKEN)}`);
-    data = await res.json();
-  } catch (err) {
-    return fail('여행 데이터를 불러오지 못했습니다. 웹 앱 배포 상태와 API 주소를 확인하세요.');
-  }
-  if (data.error) return fail('링크가 올바르지 않습니다.');
-  const trips = data.trips.filter(t => t.center_lat !== '');
-  const places = data.places;
-
-  const pt = (lat, lng) => new kakao.maps.LatLng(Number(lat), Number(lng));
-  const fit = latlngs => {
-    if (!latlngs.length) return;
-    const b = new kakao.maps.LatLngBounds();
-    latlngs.forEach(x => b.extend(x));
-    map.setBounds(b);
-  };
-  const clearTrip = () => { if (route) route.setMap(null); stops.forEach(o => o.setMap(null)); stops = []; };
-
-  function showYear(year) {
-    clusterer.clear();
-    const list = trips.filter(t => !year || String(t.start_date).startsWith(year));
-    clusterer.addMarkers(list.map((t, i) => {
-      const el = document.createElement('div');
-      el.className = 'pin';
-      el.style.background = COLORS[i % COLORS.length];
-      el.title = t.title;
-      el.onclick = () => openTrip(t);
-      return new kakao.maps.CustomOverlay({ position: pt(t.center_lat, t.center_lng), content: el, clickable: true });
-    }));
-    fit(list.map(t => pt(t.center_lat, t.center_lng)));
-  }
-
-  function openTrip(t) {
-    clearTrip();
-    const ps = places.filter(p => p.trip_id === t.trip_id).sort((a, b) => a.seq - b.seq);
-    const path = ps.map(p => pt(p.lat, p.lng));
-    if (path.length > 1) {
-      route = new kakao.maps.Polyline({ path, strokeWeight: 4, strokeColor: '#ff4a1c', strokeOpacity: 0.85 });
-      route.setMap(map);
+    const d = await apiGet({ action: 'trips', token: S.token });
+    if (d.error) { toast('링크(토큰)가 올바르지 않습니다'); LS.set('ftm_token', ''); S.token = ''; return setTab('connect'); }
+    d.trips = (d.trips || []).filter(t => t.trip_id);
+    d.places = d.places || [];
+    S.data = d;
+    const app = Object.assign({}, DEF_APP, d.app || {});
+    LS.set('ftm_app', JSON.stringify(Object.assign({}, app, { app_icon_img: app.app_icon_img.length < 60000 ? app.app_icon_img : '' })));
+    applyApp(app);
+    renderYears(); renderList(); renderSettings();
+    if (S.map) renderPins(!keepView);
+    if (S.current) {
+      const t = S.data.trips.find(x => x.trip_id === S.current.trip_id);
+      if (t && S.map) openTrip(t, false); else closeSheet();
     }
-    stops = ps.map(p => {
-      const el = document.createElement('div');
-      el.className = 'stop';
-      el.textContent = p.seq;
-      el.onclick = () => openPlace(t, p);
-      const o = new kakao.maps.CustomOverlay({ position: pt(p.lat, p.lng), content: el, clickable: true });
-      o.setMap(map);
-      return o;
-    });
-    fit(path);
-    card.innerHTML = `
-      <h2>${esc(t.title)}</h2>
-      <div class="meta">${esc(t.start_date)} ~ ${esc(t.end_date)} · ${esc(t.members)} · 장소 ${ps.length}곳</div>
-      ${t.summary ? `<p>${esc(t.summary)}</p>` : ''}
-      ${t.album_url ? `<a class="album" href="${esc(t.album_url)}" target="_blank" rel="noopener">공유 앨범 열기</a>` : ''}
-      <ol>${ps.map(p => `<li>${esc(p.name)} <span class="meta">${esc(String(p.arrive).slice(5))} · 사진 ${esc(p.photos)}장</span></li>`).join('')}</ol>`;
-    card.style.display = 'block';
+    if (S.tab === 'connect') setTab('map');
+  } catch (e) {
+    toast('서버에 연결하지 못했습니다. 웹 앱 주소와 배포를 확인하세요.');
+  } finally { $('#btnReload').classList.remove('spin'); }
+}
+
+/* ---------- 계산 도우미 ---------- */
+const ymd = s => String(s || '').slice(0, 10);
+const dot = s => ymd(s).replace(/-/g, '.');
+const dayN = s => { const [y, m, d] = ymd(s).split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+const nights = t => Math.max(0, dayN(t.end_date) - dayN(t.start_date));
+const spanTxt = t => nights(t) ? `${nights(t)}박 ${nights(t) + 1}일` : '당일';
+function rangeTxt(t) {
+  const a = ymd(t.start_date), b = ymd(t.end_date);
+  if (!b || a === b) return dot(a);
+  return a.slice(0, 4) === b.slice(0, 4) ? `${dot(a)} – ${b.slice(5).replace('-', '.')}` : `${dot(a)} – ${dot(b)}`;
+}
+const hm = s => { const v = String(s || ''); return v.length >= 16 ? `${Number(v.slice(5, 7))}.${Number(v.slice(8, 10))} ${v.slice(11, 16)}` : v; };
+const placesOf = t => (S.data ? S.data.places : []).filter(p => p.trip_id === t.trip_id).sort((a, b) => a.seq - b.seq);
+const photosOf = t => placesOf(t).reduce((s, p) => s + (Number(p.photos) || 0), 0);
+function tripColor(t) { let h = 0; for (const c of String(t.trip_id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
+function topKind(t) {
+  const c = {};
+  placesOf(t).forEach(p => { const k = KINDS.includes(p.kind) ? p.kind : '기타'; c[k] = (c[k] || 0) + (k === '기타' ? 0.5 : 1); });
+  return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || '기타';
+}
+const hasPos = t => t.center_lat !== '' && t.center_lat != null && !isNaN(Number(t.center_lat));
+function trips() {
+  const q = S.q.trim().toLowerCase();
+  return (S.data ? S.data.trips : [])
+    .filter(t => !S.year || ymd(t.start_date).startsWith(S.year))
+    .filter(t => !q || [t.title, t.summary, t.members, ...placesOf(t).map(p => p.name)].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => ymd(b.start_date).localeCompare(ymd(a.start_date)));
+}
+function memberChips(t) {
+  const ms = (S.data.members || []);
+  return String(t.members || '').split(/[,·\s]+/).filter(Boolean).map(n => {
+    const m = ms.find(x => x.name === n);
+    return `<span class="who" style="--m:${esc(m && /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#9aa3ae')}"><i></i>${esc(n)}</span>`;
+  }).join(' ');
+}
+
+/* ---------- 앱 모양(제목·아이콘) ---------- */
+async function applyApp(app) {
+  const color = /^#[0-9a-f]{6}$/i.test(app.app_color) ? app.app_color : DEF_APP.app_color;
+  document.documentElement.style.setProperty('--acc', color);
+  $('#hdTitle').textContent = app.app_title || DEF_APP.app_title;
+  $('#hdSub').textContent = app.app_subtitle || '';
+  $('#hdSub').style.display = app.app_subtitle ? '' : 'none';
+  document.title = app.app_title || DEF_APP.app_title;
+  document.querySelector('meta[name="apple-mobile-web-app-title"]').content = (app.app_title || '여행지도').slice(0, 12);
+  const svg = iconSvg(app.app_icon, color);
+  $('#hdIcon').src = app.app_icon_img || svgUrl(svg);
+  const png = app.app_icon_img || await pngFromSvg(svg);
+  if (png) document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(l => { l.href = png; });
+}
+
+/* ---------- 카카오맵 ---------- */
+function loadKakao() {
+  if (!CONFIG.KAKAO_KEY || CONFIG.KAKAO_KEY === 'JAVASCRIPT_KEY') return mapError('index.html 맨 아래 CONFIG에 카카오 JavaScript 키를 넣어 주세요.');
+  const s = document.createElement('script');
+  s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(CONFIG.KAKAO_KEY)}&autoload=false&libraries=services,clusterer`;
+  s.onload = () => { try { kakao.maps.load(initMap); } catch (e) { mapError(); } };
+  s.onerror = () => mapError();
+  document.head.appendChild(s);
+  setTimeout(() => { if (!S.map) mapError(); }, 12000);
+}
+function mapError(msg) {
+  if (S.map) return;
+  if (msg) $('#mapErrMsg').textContent = msg;
+  $('#mapErr').classList.add('on');
+}
+function initMap() {
+  $('#mapErr').classList.remove('on');
+  S.map = new kakao.maps.Map($('#map'), { center: new kakao.maps.LatLng(36.3, 127.8), level: 13 });
+  S.clu = new kakao.maps.MarkerClusterer({ map: S.map, averageCenter: true, minLevel: 10, styles: [{
+    width: '44px', height: '44px', background: getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#ff4a1c',
+    color: '#fff', textAlign: 'center', lineHeight: '38px', borderRadius: '22px', border: '3px solid #fff', fontWeight: '800', boxShadow: '0 3px 8px rgba(0,0,0,.3)' }] });
+  S.geo = new kakao.maps.services.Geocoder();
+  kakao.maps.event.addListener(S.map, 'click', closeSheet);
+  if (S.data) renderPins(true);
+}
+const LL = (lat, lng) => new kakao.maps.LatLng(Number(lat), Number(lng));
+function fit(points, bottomPad) {
+  if (!S.map || !points.length) return;
+  if (points.length === 1) { S.map.setLevel(7); S.map.setCenter(points[0]); if (bottomPad) S.map.panBy(0, bottomPad / 2); return; }
+  const b = new kakao.maps.LatLngBounds();
+  points.forEach(p => b.extend(p));
+  S.map.setBounds(b, 90, 50, (bottomPad || 0) + 50, 50);
+}
+function pinEl(t, sel) {
+  const el = document.createElement('button');
+  el.className = 'pin' + (sel ? ' sel' : '');
+  el.setAttribute('aria-label', t.title);
+  el.innerHTML = `<svg viewBox="0 0 38 46"><path d="M19 45S36 29.5 36 18A17 17 0 1 0 2 18c0 11.5 17 27 17 27z" fill="${tripColor(t)}" stroke="#fff" stroke-width="2.5"/></svg><span class="g">${ic('k-' + topKind(t))}</span>`;
+  el.onclick = ev => { ev.stopPropagation(); openTrip(t); };
+  return el;
+}
+function renderPins(doFit) {
+  if (!S.map) return;
+  S.clu.clear();
+  const list = trips().filter(hasPos);
+  S.clu.addMarkers(list.map(t => new kakao.maps.CustomOverlay({
+    position: LL(t.center_lat, t.center_lng), content: pinEl(t, S.current && S.current.trip_id === t.trip_id), yAnchor: 1, clickable: true })));
+  if (doFit) fit(list.map(t => LL(t.center_lat, t.center_lng)));
+}
+function clearRoute() {
+  if (S.route) S.route.setMap(null);
+  S.stops.forEach(o => o.setMap(null));
+  S.route = null; S.stops = [];
+}
+
+/* ---------- 지도 위 카드 ---------- */
+function openSheet(html) {
+  $('#sheetBody').innerHTML = html;
+  $('#sheet').classList.add('on');
+  $('#sheet').classList.toggle('min', S.sheetMin);
+}
+function closeSheet() {
+  $('#sheet').classList.remove('on');
+  clearRoute();
+  if (S.current) { S.current = null; renderPins(false); }
+}
+function albumBtn(t, label) {
+  return t.album_url
+    ? `<a class="btn pri" href="${esc(t.album_url)}" target="_blank" rel="noopener">${ic('i-photo')}${label}</a>`
+    : `<button class="btn dim" data-act="edit">${ic('i-link')}앨범 링크 넣기</button>`;
+}
+function openTrip(t, doFit = true) {
+  if (!S.map) { setTab('map'); return toast('지도를 불러오지 못해 목록에서만 볼 수 있어요'); }
+  clearRoute();
+  S.current = t;
+  const ps = placesOf(t), color = tripColor(t);
+  const path = ps.map(p => LL(p.lat, p.lng));
+  if (path.length > 1) {
+    S.route = new kakao.maps.Polyline({ path, strokeWeight: 5, strokeColor: color, strokeOpacity: .85, strokeStyle: 'solid' });
+    S.route.setMap(S.map);
   }
-
-  function openPlace(t, p) {
-    card.innerHTML = `
-      <h2>${esc(p.name)}</h2>
-      <div class="meta">${esc(p.arrive)} ~ ${esc(String(p.leave).slice(11))} · 사진 ${esc(p.photos)}장 · ${esc(p.kind)}</div>
-      <div class="meta" id="addr">주소 확인 중…</div>
-      ${t.album_url ? `<a class="album" href="${esc(t.album_url)}" target="_blank" rel="noopener">이 날 사진 보기</a>` : ''}
-      <button id="back">여행으로 돌아가기</button>`;
-    document.getElementById('back').onclick = () => openTrip(t);
-    // 카카오 로컬 결과는 화면에만 보여 주고 저장하지 않는다(카카오맵 API 데이터 저장 금지 정책)
-    geocoder.coord2Address(Number(p.lng), Number(p.lat), (r, status) => {
-      const el = document.getElementById('addr');
-      if (!el) return;
-      el.textContent = status === kakao.maps.services.Status.OK
-        ? (r[0].road_address ? r[0].road_address.address_name : r[0].address.address_name)
-        : '주소 정보 없음';
-    });
+  S.stops = ps.map(p => {
+    const el = document.createElement('div');
+    el.className = 'stop'; el.style.setProperty('--c', color); el.textContent = p.seq;
+    el.onclick = ev => { ev.stopPropagation(); openPlace(t, p); };
+    const o = new kakao.maps.CustomOverlay({ position: LL(p.lat, p.lng), content: el, clickable: true, zIndex: 3 });
+    o.setMap(S.map);
+    return o;
+  });
+  renderPins(false);
+  const k = topKind(t);
+  openSheet(`
+    <div class="sh-head"><div class="stamp" style="--c:${color}">${ic('k-' + k)}<em>${esc(ymd(t.start_date).slice(5).replace('-', '.'))}</em></div>
+      <div><h2>${esc(t.title)}</h2><div class="meta"><span>${ic('i-cal')}${esc(rangeTxt(t))} · ${spanTxt(t)}</span></div></div>
+      <button class="x" data-act="close" aria-label="닫기">${ic('i-x')}</button></div>
+    <div class="more">
+      <div class="meta" style="margin-bottom:6px">${memberChips(t)}<span>${ic('k-기타')}장소 ${ps.length}곳</span><span>${ic('i-photo')}사진 ${photosOf(t)}장</span></div>
+      ${t.summary ? `<div class="sum"><b>${ic('i-spark')}AI 요약</b>${esc(t.summary)}</div>` : ''}
+      <div class="btns">${albumBtn(t, '공유 앨범 열기')}<button class="btn" data-act="edit">${ic('i-pen')}수정</button></div>
+      ${ps.length ? `<ol class="stops">${ps.map(p => `<li data-pid="${esc(p.place_id)}"><span class="kind" style="--k:${KCOL[p.kind] || KCOL.기타}">${ic('k-' + (KINDS.includes(p.kind) ? p.kind : '기타'))}</span>
+        <div><b>${esc(p.name)}</b><small>${esc(hm(p.arrive))} · 사진 ${esc(p.photos)}장 · ${esc(p.kind || '기타')}</small></div><span class="n">${esc(p.seq)}</span></li>`).join('')}</ol>`
+        : `<div class="empty">${ic('i-phone')}<p>아직 장소가 없어요. 단축어 '여행지도 올리기'를 실행해 주세요.</p></div>`}
+    </div>`);
+  $('#sheetBody').querySelectorAll('[data-pid]').forEach(li => { li.onclick = () => openPlace(t, ps.find(p => p.place_id === li.dataset.pid)); });
+  $('#sheetBody').querySelector('[data-act="close"]').onclick = closeSheet;
+  $('#sheetBody').querySelectorAll('[data-act="edit"]').forEach(b => { b.onclick = () => editTrip(t); });
+  if (doFit) {
+    const h = $('#sheet').offsetHeight;
+    fit(path.length ? path : (hasPos(t) ? [LL(t.center_lat, t.center_lng)] : []), S.sheetMin ? 0 : h);
   }
+}
+function openPlace(t, p) {
+  const k = KINDS.includes(p.kind) ? p.kind : '기타';
+  const src = { AI: 'AI가 정리한 이름', iPhone: 'iPhone 지명', 사람: '직접 고친 이름' }[p.name_source] || '';
+  openSheet(`
+    <div class="sh-head"><span class="kind" style="--k:${KCOL[k]};width:52px;height:52px;border-radius:15px">${ic('k-' + k)}</span>
+      <div><h2>${esc(p.name)}</h2><div class="meta"><span>${esc(k)}</span>${src ? `<span>${ic('i-spark')}${src}</span>` : ''}</div></div>
+      <button class="x" data-act="close" aria-label="닫기">${ic('i-x')}</button></div>
+    <div class="more">
+      <div class="meta" style="flex-direction:column;align-items:flex-start;gap:6px">
+        <span>${ic('i-clock')}${esc(hm(p.arrive))} – ${esc(String(p.leave).slice(11, 16))}</span>
+        <span>${ic('i-photo')}사진 ${esc(p.photos)}장</span>
+        <span id="addr">${ic('k-기타')}주소 확인 중…</span></div>
+      <div class="btns">${albumBtn(t, '이 날 사진 보기')}<button class="btn" data-act="rename">${ic('i-pen')}이름 고치기</button></div>
+      <button class="btn dim" data-act="back" style="width:100%">${ic('i-back')}${esc(t.title)}(으)로 돌아가기</button>
+    </div>`);
+  $('#sheetBody').querySelector('[data-act="close"]').onclick = closeSheet;
+  $('#sheetBody').querySelector('[data-act="back"]').onclick = () => openTrip(t, false);
+  $('#sheetBody').querySelector('[data-act="rename"]').onclick = () => editPlace(t, p);
+  const eb = $('#sheetBody').querySelector('[data-act="edit"]'); if (eb) eb.onclick = () => editTrip(t);
+  if (S.map) S.map.panTo(LL(p.lat, p.lng));
+  // 카카오 로컬 결과는 화면에만 보여 주고 저장하지 않음(카카오맵 API 데이터 저장 금지 정책)
+  if (S.geo) S.geo.coord2Address(Number(p.lng), Number(p.lat), (r, st) => {
+    const el = $('#addr'); if (!el) return;
+    el.innerHTML = ic('k-기타') + esc(st === kakao.maps.services.Status.OK
+      ? (r[0].road_address ? r[0].road_address.address_name : r[0].address.address_name) : '주소 정보 없음');
+  });
+}
 
-  kakao.maps.event.addListener(map, 'click', () => { card.style.display = 'none'; clearTrip(); });
-
-  const years = [...new Set(trips.map(t => String(t.start_date).slice(0, 4)))].sort().reverse();
-  const bar = document.getElementById('years');
-  bar.innerHTML = ['전체', ...years].map(y => `<button data-y="${y === '전체' ? '' : y}">${y}</button>`).join('');
-  bar.onclick = e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-    showYear(b.dataset.y);
-  };
-  bar.firstElementChild.classList.add('on');
-  showYear('');
+/* ---------- 연도 칩·여행 목록 ---------- */
+function renderYears() {
+  const ys = [...new Set((S.data ? S.data.trips : []).map(t => ymd(t.start_date).slice(0, 4)).filter(Boolean))].sort().reverse();
+  const html = ['', ...ys].map(y => `<button class="chip${S.year === y ? ' on' : ''}" data-y="${y}">${y || '전체'}</button>`).join('');
+  ['#yearsMap', '#yearsList'].forEach(sel => {
+    $(sel).innerHTML = html;
+    $(sel).onclick = e => { const b = e.target.closest('[data-y]'); if (!b) return; S.year = b.dataset.y; renderYears(); renderList(); closeSheet(); renderPins(true); };
+  });
+}
+function renderList() {
+  const all = trips();
+  const days = all.reduce((s, t) => s + nights(t) + 1, 0);
+  const pc = all.reduce((s, t) => s + placesOf(t).length, 0);
+  $('#statMain').textContent = `${S.year ? S.year + '년 ' : ''}여행 ${all.length}번`;
+  $('#statSub').textContent = all.length ? `${days}일 · 장소 ${pc}곳 · 사진 ${all.reduce((s, t) => s + photosOf(t), 0)}장` : '아직 기록이 없어요';
+  if (!all.length) {
+    $('#list').innerHTML = `<div class="empty"><svg viewBox="0 0 120 90" width="140" aria-hidden="true"><rect x="22" y="30" width="76" height="50" rx="9" style="fill:var(--acc)"/><path d="M46 30v-8a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v8" style="fill:none;stroke:var(--ink);stroke-width:5"/><path d="M40 38v34M80 38v34" stroke="#fff" stroke-width="4" opacity=".55"/></svg>
+      <h3>${S.q || S.year ? '조건에 맞는 여행이 없어요' : '첫 여행을 기다리고 있어요'}</h3><p>iPhone 단축어 '여행 만들기'로 여행을 등록하고,<br>다녀와서 '여행지도 올리기'를 실행하세요.</p></div>`;
+    return;
+  }
+  $('#list').innerHTML = all.map(t => {
+    const c = tripColor(t), ps = placesOf(t);
+    return `<article class="trip" data-id="${esc(t.trip_id)}">
+      <div class="stamp" style="--c:${c}">${ic('k-' + topKind(t))}<em>${esc(ymd(t.start_date).slice(5).replace('-', '.'))}</em></div>
+      <div class="tm"><h3>${esc(t.title)}</h3>
+        <div class="meta"><span>${ic('i-cal')}${esc(rangeTxt(t))} · ${spanTxt(t)}</span><span>${ic('k-기타')}${ps.length}곳</span><span>${ic('i-photo')}${photosOf(t)}장</span></div>
+        ${t.members ? `<div class="meta" style="margin-top:6px">${memberChips(t)}</div>` : ''}
+        ${t.summary ? `<p class="sum">${esc(t.summary)}</p>` : ''}
+        <div class="acts">
+          <button class="go" data-act="map">${ic('i-map')}지도에서 보기</button>
+          <a href="${esc(t.album_url || '#')}" target="_blank" rel="noopener" class="${t.album_url ? '' : 'off'}" aria-label="공유 앨범">${ic('i-photo')}</a>
+          <button data-act="edit" aria-label="수정">${ic('i-pen')}</button>
+          <button data-act="del" aria-label="삭제">${ic('i-trash')}</button>
+        </div></div></article>`;
+  }).join('');
+}
+$('#list').addEventListener('click', e => {
+  const card = e.target.closest('.trip'); if (!card) return;
+  if (e.target.closest('a')) return;
+  const t = S.data.trips.find(x => x.trip_id === card.dataset.id); if (!t) return;
+  const act = (e.target.closest('[data-act]') || {}).dataset ? e.target.closest('[data-act]').dataset.act : 'map';
+  if (act === 'edit') return editTrip(t);
+  if (act === 'del') return confirmDelete(t);
+  setTab('map');
+  setTimeout(() => openTrip(t), 60);
 });
+$('#q').addEventListener('input', e => { S.q = e.target.value; renderList(); renderPins(false); });
+
+/* ---------- 편집 (가족 토큰 필요) ---------- */
+function modal(html) { $('#modalBox').innerHTML = html; $('#modal').classList.add('on'); }
+function closeModal() { $('#modal').classList.remove('on'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+function needEdit(next) {
+  if (S.edit) return next();
+  modal(`<h3>${ic('i-key')}편집 키가 필요해요</h3>
+    <p class="meta" style="margin:0 0 12px">수정·삭제는 가족만 할 수 있어요. 시트 '가족' 탭의 내 token을 한 번만 넣으면 이 기기에 기억됩니다.</p>
+    <label class="fld"><span>내 token</span><input id="ekIn" autocomplete="off"></label>
+    <div class="btns"><button class="btn" id="mCancel">취소</button><button class="btn pri" id="ekSave">확인</button></div>`);
+  $('#mCancel').onclick = closeModal;
+  $('#ekSave').onclick = async () => { if (await saveEditKey($('#ekIn').value)) { closeModal(); next(); } };
+}
+async function saveEditKey(v) {
+  v = String(v || '').trim(); if (!v) return false;
+  try {
+    const r = await apiGet({ action: 'me', token: v });
+    if (r.error) { toast('가족 token이 아니에요'); return false; }
+    S.edit = v; S.editName = r.name; LS.set('ftm_edit', v); LS.set('ftm_edit_name', r.name);
+    toast(`${r.name} 님으로 편집할 수 있어요`); renderSettings(); return true;
+  } catch (e) { toast('확인하지 못했어요. 연결을 확인하세요.'); return false; }
+}
+async function run(btn, action, body, done) {
+  btn = btn || document.createElement('button');
+  btn.disabled = true; const old = btn.innerHTML; btn.textContent = '저장 중…';
+  try {
+    const r = await apiPost(action, body);
+    if (r.error) { toast(r.error === 'unauthorized' ? '편집 키가 맞지 않아요. 설정에서 다시 넣어 주세요.' : r.error); return; }
+    closeModal(); if (done) done(r); await load(true);
+  } catch (e) { toast('저장하지 못했어요. 연결을 확인하세요.'); }
+  finally { btn.disabled = false; btn.innerHTML = old; }
+}
+function editTrip(t) {
+  needEdit(() => {
+    modal(`<h3>${ic('i-pen')}여행 수정</h3>
+      <label class="fld"><span>여행 이름</span><input id="fTitle" maxlength="40" value="${esc(t.title)}"></label>
+      <div class="two"><label class="fld"><span>시작일</span><input id="fStart" type="date" value="${esc(ymd(t.start_date))}"></label>
+        <label class="fld"><span>종료일</span><input id="fEnd" type="date" value="${esc(ymd(t.end_date))}"></label></div>
+      <label class="fld"><span>함께 간 사람</span><input id="fMem" maxlength="40" value="${esc(t.members)}" placeholder="예: 아빠, 엄마"></label>
+      <label class="fld"><span>공유 앨범 링크</span><input id="fUrl" type="url" inputmode="url" value="${esc(t.album_url)}" placeholder="https://www.icloud.com/…"><em>날짜를 바꿨다면 단축어 '여행지도 올리기'를 다시 실행해 장소를 새로 만드세요.</em></label>
+      <div class="btns"><button class="btn danger" id="mDel" style="flex:0 0 auto">${ic('i-trash')}삭제</button><button class="btn" id="mCancel">취소</button><button class="btn pri" id="mSave">저장</button></div>`);
+    $('#mCancel').onclick = closeModal;
+    $('#mDel').onclick = () => confirmDelete(t);
+    $('#mSave').onclick = e => run(e.currentTarget, 'updateTrip', {
+      trip_id: t.trip_id, title: $('#fTitle').value, start_date: $('#fStart').value, end_date: $('#fEnd').value,
+      members: $('#fMem').value, album_url: $('#fUrl').value }, () => toast('여행을 수정했어요'));
+  });
+}
+function confirmDelete(t) {
+  needEdit(() => {
+    const ps = placesOf(t);
+    modal(`<h3>${ic('i-trash')}여행을 지울까요?</h3>
+      <p style="margin:0 0 6px"><b>${esc(t.title)}</b> · ${esc(rangeTxt(t))}</p>
+      <p class="meta" style="margin:0 0 14px">장소 ${ps.length}곳과 사진 위치 기록도 함께 지워집니다. iPhone 사진과 공유 앨범은 그대로예요. 되돌릴 수 없어요.</p>
+      <div class="btns"><button class="btn" id="mCancel">취소</button><button class="btn pri" id="mGo" style="background:#e5484d;border-color:#e5484d">지우기</button></div>`);
+    $('#mCancel').onclick = closeModal;
+    $('#mGo').onclick = e => run(e.currentTarget, 'deleteTrip', { trip_id: t.trip_id }, () => { closeSheet(); toast('여행을 지웠어요'); });
+  });
+}
+function editPlace(t, p) {
+  needEdit(() => {
+    let kind = KINDS.includes(p.kind) ? p.kind : '기타';
+    modal(`<h3>${ic('i-pen')}장소 이름 고치기</h3>
+      <label class="fld"><span>이름</span><input id="fName" maxlength="30" value="${esc(p.name)}"></label>
+      <span style="display:block;font-size:13px;font-weight:700;margin-bottom:6px">종류</span>
+      <div class="kinds">${KINDS.map(k => `<button data-k="${k}" class="${k === kind ? 'on' : ''}"><span class="kind" style="--k:${KCOL[k]};width:30px;height:30px;border-radius:9px">${ic('k-' + k)}</span>${k}</button>`).join('')}</div>
+      <p class="meta" style="margin:0 0 4px">고친 이름은 단축어를 다시 실행해도 바뀌지 않아요.</p>
+      <div class="btns"><button class="btn" id="mCancel">취소</button><button class="btn pri" id="mSave">저장</button></div>`);
+    $('#modalBox').querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { kind = b.dataset.k; $('#modalBox').querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x === b)); }; });
+    $('#mCancel').onclick = closeModal;
+    $('#mSave').onclick = e => run(e.currentTarget, 'updatePlace', { place_id: p.place_id, name: $('#fName').value, kind }, () => toast('장소 이름을 고쳤어요'));
+  });
+}
+
+/* ---------- 설정 탭 ---------- */
+function renderSettings() {
+  const app = Object.assign({}, DEF_APP, (S.data && S.data.app) || safeJSON(LS.get('ftm_app')));
+  S.draft = S.draft || Object.assign({}, app);
+  const d = S.draft;
+  $('#setBody').innerHTML = `
+    <div class="card"><h3>${ic('i-phone')}앱 이름과 아이콘</h3><p class="d">가족 모두의 화면에 같이 바뀝니다.</p>
+      <div class="prev"><img id="pvIcon" alt=""><div><b id="pvTitle"></b><small id="pvSub"></small></div></div>
+      <label class="fld"><span>앱 이름</span><input id="sTitle" maxlength="24" value="${esc(d.app_title)}"></label>
+      <label class="fld"><span>한 줄 소개</span><input id="sSub" maxlength="40" value="${esc(d.app_subtitle)}" placeholder="비워 두면 숨겨요"></label>
+      <span style="display:block;font-size:13px;font-weight:700;margin-bottom:8px">대표 색</span>
+      <div class="sw">${SWATCH.map(c => `<button data-c="${c}" style="--s:${c}" class="${c === d.app_color ? 'on' : ''}" aria-label="색 ${c}"></button>`).join('')}</div>
+      <span style="display:block;font-size:13px;font-weight:700;margin-bottom:8px">아이콘</span>
+      <div class="icons">${Object.keys(GLYPH).map(k => `<button data-i="${k}" class="${!d.app_icon_img && k === d.app_icon ? 'on' : ''}" aria-label="${k}"><img alt="" src="${svgUrl(iconSvg(k, d.app_color))}"></button>`).join('')}</div>
+      <div class="btns" style="margin-top:0"><label class="btn">${ic('i-upload')}내 사진으로<input id="sFile" type="file" accept="image/*" hidden></label>
+        <button class="btn dim" id="sNoImg" ${d.app_icon_img ? '' : 'disabled'}>사진 빼기</button></div>
+      <button class="btn pri" id="sSave" style="width:100%">저장</button></div>
+    <div class="card"><h3>${ic('i-phone')}홈 화면 아이콘 바꾸기</h3>
+      <p class="d">홈 화면 아이콘과 이름은 '홈 화면에 추가'할 때 한 번 정해져요. 저장한 뒤 아래처럼 다시 추가하세요.</p>
+      <ol class="steps"><li>위에서 아이콘을 고르고 저장</li><li>홈 화면의 기존 여행지도 아이콘을 길게 눌러 삭제</li><li>Safari에서 가족 링크 열기</li><li>공유 버튼 › 홈 화면에 추가 › 추가</li></ol></div>
+    <div class="card"><h3>${ic('i-key')}편집 키</h3><p class="d">여행 수정·삭제와 장소 이름 고치기에 쓰여요. 시트 '가족' 탭의 내 token, 이 기기에만 저장돼요.</p>
+      <div class="kv"><span>상태</span><span class="${S.edit ? 'ok' : 'no'}">${S.edit ? esc((S.editName || '가족') + ' 님으로 등록됨') : '없음 (보기만 가능)'}</span></div>
+      <label class="fld" style="margin-top:10px"><span>내 token</span><input id="sKey" autocomplete="off" placeholder="${S.edit ? '바꾸려면 새로 입력' : '가족 탭의 token'}"></label>
+      <div class="btns" style="margin:0"><button class="btn" id="sKeyDel" ${S.edit ? '' : 'disabled'}>지우기</button><button class="btn pri" id="sKeySave">등록</button></div></div>
+    <div class="card"><h3>${ic('i-link')}연결 정보</h3>
+      <div class="kv"><span>여행 데이터</span><span>${S.data ? `${S.data.trips.length}개 여행 · ${S.data.places.length}개 장소` : '–'}</span></div>
+      <div class="kv"><span>카카오 지도</span><span class="${S.map ? 'ok' : 'no'}">${S.map ? '연결됨' : '연결 안 됨'}</span></div>
+      <div class="kv"><span>버전</span><span>${VERSION}</span></div>
+      <button class="btn dim" id="sOut" style="width:100%;margin-top:10px">이 기기에서 연결 끊기</button></div>`;
+  updatePreview();
+  $('#setBody').querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { d.app_color = b.dataset.c; renderSettingsKeep(); }; });
+  $('#setBody').querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { d.app_icon = b.dataset.i; d.app_icon_img = ''; renderSettingsKeep(); }; });
+  $('#sTitle').oninput = e => { d.app_title = e.target.value; updatePreview(); };
+  $('#sSub').oninput = e => { d.app_subtitle = e.target.value; updatePreview(); };
+  $('#sFile').onchange = e => { const f = e.target.files[0]; if (f) imageToIcon(f).then(u => { if (u) { d.app_icon_img = u; renderSettingsKeep(); } }); };
+  $('#sNoImg').onclick = () => { d.app_icon_img = ''; renderSettingsKeep(); };
+  $('#sSave').onclick = e => { const btn = e.currentTarget; needEdit(() => run(document.body.contains(btn) ? btn : $('#sSave'), 'updateSettings', {
+    app_title: d.app_title, app_subtitle: d.app_subtitle, app_icon: d.app_icon, app_color: d.app_color, app_icon_img: d.app_icon_img
+  }, () => { S.draft = null; toast('저장했어요. 홈 화면 아이콘은 다시 추가해야 바뀌어요.'); })); };
+  $('#sKeySave').onclick = () => saveEditKey($('#sKey').value);
+  $('#sKeyDel').onclick = () => { S.edit = ''; S.editName = ''; LS.set('ftm_edit', ''); LS.set('ftm_edit_name', ''); renderSettings(); toast('편집 키를 지웠어요'); };
+  $('#sOut').onclick = () => { ['ftm_token', 'ftm_edit', 'ftm_edit_name', 'ftm_app'].forEach(k => LS.set(k, '')); location.hash = ''; location.reload(); };
+}
+function renderSettingsKeep() { const y = $('#v-set').scrollTop; renderSettings(); $('#v-set').scrollTop = y; }
+function updatePreview() {
+  const d = S.draft;
+  $('#pvIcon').src = d.app_icon_img || svgUrl(iconSvg(d.app_icon, d.app_color));
+  $('#pvTitle').textContent = d.app_title || '앱 이름';
+  $('#pvSub').textContent = d.app_subtitle || '';
+}
+function imageToIcon(file) {                               // 가운데를 정사각형으로 잘라 180px JPEG
+  return new Promise(res => {
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = c.height = 180;
+        const s = Math.min(img.width, img.height);
+        c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 180, 180);
+        let q = .86, u = c.toDataURL('image/jpeg', q);
+        while (u.length > 44000 && q > .4) { q -= .12; u = c.toDataURL('image/jpeg', q); }
+        if (u.length > 44000) { toast('사진이 너무 커요. 다른 사진을 골라 주세요.'); return res(''); }
+        res(u);
+      };
+      img.onerror = () => { toast('이 사진은 읽을 수 없어요'); res(''); };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+/* ---------- 탭·기타 ---------- */
+function setTab(name) {
+  S.tab = name;
+  ['map', 'list', 'set', 'connect'].forEach(v => $('#v-' + v).classList.toggle('on', v === name));
+  $('#tabs').style.display = name === 'connect' ? 'none' : '';
+  $('#tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  if (name === 'map' && S.map) setTimeout(() => S.map.relayout(), 0);
+  if (name === 'set') { S.draft = null; renderSettings(); }
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+$('#btnReload').onclick = () => S.token && load(true);
+$('#fabAll').onclick = () => { closeSheet(); renderPins(true); };
+$('#grab').onclick = () => { S.sheetMin = !S.sheetMin; $('#sheet').classList.toggle('min', S.sheetMin); };
+$('#cnBtn').onclick = () => {
+  const { t, k } = readLink($('#cnIn').value);
+  if (!t) return toast('링크나 토큰을 넣어 주세요');
+  LS.set('ftm_token', t); if (k) LS.set('ftm_edit', k);
+  S.token = t; S.edit = LS.get('ftm_edit');
+  setTab('map'); loadKakao(); load();
+};
+let toastT;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
+
+boot();
+}
 </script>
 </body>
 </html>
