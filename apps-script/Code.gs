@@ -1,7 +1,7 @@
 /**
  * 우리가족 여행지도 — PoC 서버 (Google Apps Script)
  * 시트 탭: 여행, 장소, 사진점, 가족, 설정  (setup() 한 번 실행으로 생성)
- * 스크립트 속성: VIEW_TOKEN(setup이 만듦), ANTHROPIC_API_KEY(직접 입력)
+ * 스크립트 속성: VIEW_TOKEN(setup이 만듦), ANTHROPIC_API_KEY(직접 입력), KAKAO_REST_KEY(장소 이름 조회, 직접 입력)
  * 배포: 웹 앱 · 실행 사용자 '나' · 액세스 '모든 사용자'
  */
 const MODEL = 'claude-haiku-5-5';   // PoC는 저가 모델 하나로 고정
@@ -14,6 +14,13 @@ const MOVE_WINDOW_MIN = 5;          // 이동 속도를 잴 때 앞뒤로 볼 �
 // 위 다섯 값은 기본값이고, 시트 '설정' 탭의 cluster_m, min_photos, min_stay_min, isolated_km, max_speed_kmh 줄을 바꾸면 그 값을 쓴다.
 const RULE_DEFAULTS = { cluster_m: '300', min_photos: '3', min_stay_min: '20', isolated_km: '2', max_speed_kmh: '150' };
 const NAME_M = 120;                 // 대표 사진의 지명을 같이 붙일 반경(m)
+// 장소 이름: 카카오 로컬 API로 장소 중심 주변의 실제 장소(관광명소·문화시설·숙박·음식점·카페)를 찾아 후보로 쓴다.
+const POI_M = 250;                  // 주변 후보를 찾는 기본 반경(m). 사진이 넓게 퍼진 장소는 그 범위만큼(최대 POI_MAX_M) 넓힘
+const POI_MAX_M = 600;
+const POI_NAME_M = 150;             // AI 없이도 이름으로 바로 쓸 만큼 가까운 후보(m)
+const POI_SEND = 8;                 // 장소마다 Claude에게 보낼 후보 수
+const POI_CATS = ['AT4', 'CT1', 'AD5', 'FD6', 'CE7'];   // 관광명소, 문화시설, 숙박, 음식점, 카페
+const CAT_KIND = { AT4: '관광지', CT1: '체험', AD5: '숙소', FD6: '식당', CE7: '카페' };
 const KINDS = ['숙소', '식당', '카페', '관광지', '자연', '체험', '쇼핑', '기타'];
 const ICONS = ['pin', 'plane', 'bag', 'mount', 'camera', 'compass'];   // 대시보드 아이콘 종류
 const APP_DEFAULTS = {               // 대시보드 상단 제목·아이콘 (설정 탭에서 바꿈)
@@ -370,7 +377,8 @@ function movingKeys_(pts, R) {
   return out;
 }
 
-function cluster_(pts, R) {
+// trace 배열을 넘기면 묶음마다 장소가 됐는지, 왜 빠졌는지 기록한다(checkSpot에서 사용).
+function cluster_(pts, R, trace) {
   R = R || rules_();
   pts.sort((p, q) => new Date(p.taken_at) - new Date(q.taken_at));
   const moving = movingKeys_(pts, R);
@@ -401,7 +409,8 @@ function cluster_(pts, R) {
   const far = R.isolated_km * 1000;
   if (far > 0) {
     groups.filter(g => !ok(g)).sort((a, b) => b.n - a.n || a.arrive - b.arrive).forEach(g => {
-      if (kept.some(k => dist_(g.lat, g.lng, k.lat, k.lng) < far)) return;     // 기존 장소 근처는 버림
+      const block = kept.find(k => dist_(g.lat, g.lng, k.lat, k.lng) < far);
+      if (block) { g.drop = { near: block, d: dist_(g.lat, g.lng, block.lat, block.lng) }; return; }   // 기존 장소 근처는 버림
       const near = iso.filter(k => dist_(g.lat, g.lng, k.lat, k.lng) < far)
         .sort((a, b) => dist_(g.lat, g.lng, a.lat, a.lng) - dist_(g.lat, g.lng, b.lat, b.lng))[0];
       if (!near) { g.isolated = true; iso.push(g); return; }
@@ -414,8 +423,15 @@ function cluster_(pts, R) {
       near.labels.push(...g.labels);
       near.keys.push(...g.keys);
       if (!near.city) near.city = g.city;
+      g.mergedInto = near;
     });
   }
+  if (trace) groups.forEach(g => trace.push({
+    day: g.day, lat: g.lat, lng: g.lng, n: g.n, stay_min: Math.round((g.leave - g.arrive) / 60000),
+    fate: ok(g) ? '장소(기준 충족)' : g.isolated ? '장소(외딴 사진)' : g.mergedInto ? '근처 외딴 장소에 합쳐짐'
+      : g.drop ? `버림: 기존 장소에서 ${Math.round(g.drop.d)}m (${R.isolated_km}km 안)` : '버림(외딴 사진 끔)',
+    near: g.drop ? g.drop.near : null
+  }));
   const result = kept.concat(iso).sort((a, b) => a.arrive - b.arrive);
   result.moving = moving.size;
   return result;
@@ -431,10 +447,16 @@ function rebuildTrip_(tripId, opt) {
   const all = rows_('장소');
   const human = all.filter(p => p.trip_id === tripId && p.name_source === '사람');
 
-  const places = groups.map((g, i) => ({
-    seq: i + 1, lat: g.lat, lng: g.lng, arrive: fmt_(g.arrive), leave: fmt_(g.leave),
-    photos: g.n, name: top_(g.labels) || g.city || '이름 없음', kind: '기타', name_source: 'iPhone'
-  }));
+  const places = groups.map((g, i) => {
+    let spread = 0;                                        // 중심에서 가장 먼 사진까지(m) → 카카오 후보 반경
+    g.keys.forEach(k => { const p = byKey[k]; if (p) spread = Math.max(spread, dist_(Number(p.lat), Number(p.lng), g.lat, g.lng)); });
+    const name = top_(g.labels) || g.city || '이름 없음';
+    return {
+      seq: i + 1, lat: g.lat, lng: g.lng, arrive: fmt_(g.arrive), leave: fmt_(g.leave),
+      photos: g.n, name, iphone: name, kind: '기타', name_source: 'iPhone', city: g.city || '',
+      r: Math.min(POI_MAX_M, Math.max(POI_M, Math.round(spread / 50) * 50 + 50))
+    };
+  });
 
   // 사람이 시트에서 고친 이름(name_source = 사람)은 가까운 핀에 그대로 유지
   places.forEach(p => {
@@ -458,12 +480,37 @@ function rebuildTrip_(tripId, opt) {
 
   const trip = rows_('여행').find(t => t.trip_id === tripId);
   let summary = trip.summary;
+  let kakao = 0, rejected = 0;
+  if (opt.ai) {
+    // 1) 카카오 로컬 API로 장소 주변의 실제 장소·행정구역을 가져온다(KAKAO_REST_KEY가 있을 때만).
+    const near = kakaoNear_(places);
+    places.forEach((p, i) => {
+      p.near = near[i];
+      if (!p.near || p.name_source === '사람') return;
+      kakao++;
+      const best = pickPoi_(p);
+      // iPhone 지명이 '제주시'·'한경면'·'저지리 2068'처럼 지역·주소뿐이면 가까운 실제 장소 이름으로 바꾼다.
+      if (!vague_(p.name, p)) return;                      // '협재해수욕장'처럼 구체적인 iPhone 지명은 그대로(Claude가 후보와 비교)
+      if (best) Object.assign(p, { name: best.name, kind: best.kind, name_source: '카카오' });
+      else if (p.near.region) {                            // 가까운 장소가 없으면 더 자세한 행정구역(예: 한경면 저지리)
+        const t = p.near.region.split(' ');
+        Object.assign(p, { name: (t.length > 1 ? t.slice(1) : t).join(' '), name_source: '카카오' });
+      }
+    });
+  }
   if (opt.ai && settings_().ai === 'on' && places.length) {
-    const ai = nameWithClaude_(trip, places);             // 여행 1건에 1회 호출
+    // 2) Claude가 후보 중에서 고르고 종류·요약을 정한다(여행 1건에 1회 호출).
+    const ai = nameWithClaude_(trip, places);
     if (ai) {
       (ai.places || []).forEach(a => {
-        const p = places[a.idx];
-        if (p && p.name_source !== '사람') Object.assign(p, { name: a.name, kind: a.kind, name_source: 'AI' });
+        const p = places.find(x => 'P' + x.seq === String(a.id || '').trim());   // 번호 대신 P1, P2… 이름표로 짝지음
+        if (!p || p.name_source === '사람') return;
+        if (!grounded_(a.name, sources_(p))) {            // 입력에 없는 지명(좌표로 추측한 이름)은 버림
+          console.warn('AI 이름 버림', 'P' + p.seq, p.name, '→', a.name);
+          rejected++;
+          return;
+        }
+        Object.assign(p, { name: String(a.name).trim().slice(0, 15), kind: KINDS.includes(a.kind) ? a.kind : p.kind, name_source: 'AI' });
       });
       summary = ai.summary || summary;
     }
@@ -488,6 +535,7 @@ function rebuildTrip_(tripId, opt) {
     places.length ? avg('lat') : '', places.length ? avg('lng') : '', summary || ''
   ]]);
   tsh.getRange(row, 11).setValue(now_());
+  if (opt.ai) console.log(`이름 정리: 장소 ${places.length}곳 · 카카오 후보 ${kakao}곳 · AI 이름 버림 ${rejected}곳`);
   return { places: places.length, ask: ask.sort((a, b) => a - b), moving: groups.moving || 0 };
 }
 
@@ -503,35 +551,58 @@ const NAME_TOOL = {
         items: {
           type: 'object',
           properties: {
-            idx: { type: 'integer', description: '입력 번호' },
-            name: { type: 'string', description: '15자 이내 장소 이름' },
+            id: { type: 'string', description: '입력의 장소 이름표 그대로 (예: P3)' },
+            name: { type: 'string', description: '15자 이내 장소 이름. 그 장소에 적힌 iPhone 지명·행정구역·주변 후보에서 고른다' },
             kind: { type: 'string', enum: KINDS }
           },
-          required: ['idx', 'name', 'kind']
+          required: ['id', 'name', 'kind']
         }
       },
-      summary: { type: 'string', description: '여행 요약 3문장 이내' }
+      summary: { type: 'string', description: '여행 요약 3문장 이내. 위에서 정한 장소 이름만 쓴다' }
     },
     required: ['places', 'summary']
   }
 };
 
+// Claude에게는 좌표를 주지 않는다. 좌표만 보고 장소를 맞히는 것은 어떤 모델도 정확하지 않아(제주 서쪽 숲을
+// '제주공항 인근'으로 쓰는 식) 지어내기 쉽다. 대신 iPhone 지명과 카카오가 찾은 실제 주변 장소를 후보로 준다.
 function nameWithClaude_(trip, places) {
   const key = prop('ANTHROPIC_API_KEY');
   if (!key) return null;
-  const list = places.map((p, i) =>
-    `${i}\t${p.arrive}\t${p.name}\t사진 ${p.photos}장\t${p.lat.toFixed(4)},${p.lng.toFixed(4)}`).join('\n');
+  const ms = s => Date.parse(String(s).replace(' ', 'T') + ':00+09:00');
+  const list = places.map(p => {
+    const stay = Math.max(0, Math.round((ms(p.leave) - ms(p.arrive)) / 60000));
+    const to = String(p.leave).slice(0, 10) === String(p.arrive).slice(0, 10) ? String(p.leave).slice(11) : p.leave;
+    const lines = [`[P${p.seq}] ${p.arrive}~${to} (${stay}분) · 사진 ${p.photos}장`];
+    if (p.name_source === '사람') {
+      lines.push(`  이름: ${p.name} (가족이 직접 고침, 그대로 둠)`);
+    } else {
+      lines.push(`  iPhone 지명: ${p.iphone && p.iphone !== '이름 없음' ? p.iphone : '없음'}`);
+      if (p.name !== p.iphone) lines.push(`  지금 이름: ${p.name}`);
+      if (p.near && p.near.region) lines.push(`  행정구역: ${p.near.region}`);
+      if (p.near && p.near.pois.length) {
+        lines.push('  주변 후보(가까운 순): ' + p.near.pois.slice(0, POI_SEND).map(x => `${x.name}(${x.cat}, ${x.d}m)`).join(', '));
+      }
+    }
+    return lines.join('\n');
+  }).join('\n');
   const body = {
     model: MODEL,
-    max_tokens: 2000,
-    system: '너는 가족 여행 기록을 정리한다. iPhone이 붙인 지명과 좌표, 시각을 보고 가족이 알아보기 쉬운 ' +
-            '장소 이름(15자 이내)과 종류를 정한다. 확실하지 않으면 지명을 그대로 쓰고 지어내지 않는다.',
+    max_tokens: 3000,
+    system: '너는 가족 여행 기록을 정리한다. 장소마다 가족이 알아보기 쉬운 이름(15자 이내)과 종류를 정한다.\n' +
+            '규칙:\n' +
+            '- 이름은 반드시 그 장소에 적힌 "iPhone 지명", "지금 이름", "행정구역", "주변 후보"의 글자에서 고르거나 줄여서 만든다.\n' +
+            '- 주변 후보는 가까운 순서다. 사진이 많거나 오래 머문 곳은 관광명소·문화시설 후보를, 식사 시간(11~14시, 17~20시)에 ' +
+            '30~90분 머문 곳은 음식점·카페 후보를, 밤이나 이른 아침에 찍은 곳은 숙박 후보를 우선한다.\n' +
+            '- 후보가 모두 200m 넘게 떨어져 있으면 행정구역(예: 한경면 저지리)이 더 정확할 수 있다.\n' +
+            '- 입력에 없는 지명(공항, 유명 관광지 등)을 떠올려 쓰지 않는다. 마땅한 후보가 없으면 지금 이름(없으면 iPhone 지명)을 그대로 쓴다.\n' +
+            '- 이름표(P1, P2…)는 입력 그대로 돌려주고, 모든 장소를 빠짐없이 돌려준다. 가족이 고친 이름은 그대로 돌려준다.\n' +
+            '- 요약은 3문장 이내로, 위에서 정한 장소 이름만 쓴다.',
     tools: [NAME_TOOL],
     tool_choice: { type: 'tool', name: NAME_TOOL.name },   // 항상 정해진 JSON으로 받기
     messages: [{
       role: 'user',
-      content: `여행: ${trip.title} (${trip.start_date}~${trip.end_date})\n` +
-               `번호\t도착\tiPhone 지명\t사진\t좌표\n${list}`
+      content: `여행: ${trip.title} (${trip.start_date}~${trip.end_date})\n장소 ${places.length}곳:\n${list}`
     }]
   };
   const res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
@@ -543,7 +614,7 @@ function nameWithClaude_(trip, places) {
   });
   if (res.getResponseCode() !== 200) {
     console.warn('Claude 오류', res.getResponseCode(), res.getContentText());
-    return null;                                          // 실패하면 iPhone 지명 그대로 사용
+    return null;                                          // 실패하면 iPhone·카카오 지명 그대로 사용
   }
   const out = JSON.parse(res.getContentText());
   console.log('토큰 사용량', JSON.stringify(out.usage));
@@ -551,11 +622,219 @@ function nameWithClaude_(trip, places) {
   return use ? use.input : null;
 }
 
+// 지역·주소뿐인 지명인지: '이름 없음', 도시 이름, 행정구역 조각(한경면·저지리), 번지가 붙은 주소(저지리 2068, 한림로 300)
+const ADMIN_RE = /^[가-힣]{1,7}(특별자치도|특별자치시|광역시|특별시|시|군|구|읍|면|동|리)$/;
+function vague_(name, p) {
+  const n = String(name || '').trim();
+  if (!n || n === '이름 없음' || n === p.city) return true;
+  if (p.near && p.near.region && p.near.region.split(' ').includes(n)) return true;
+  if (/\d/.test(n)) return true;
+  return n.split(/\s+/).every(t => ADMIN_RE.test(t));
+}
+
+// AI 없이 바로 쓸 후보: POI_NAME_M 안에서 가까운 순. 관광명소·문화시설, 밤·이른 아침이면 숙소를 40m 가깝게 친다.
+function pickPoi_(p) {
+  const h1 = Number(String(p.arrive).slice(11, 13)), h2 = Number(String(p.leave).slice(11, 13));
+  const night = h1 >= 20 || h2 <= 8;
+  const score = x => x.d - (x.code === 'AT4' || x.code === 'CT1' || (x.code === 'AD5' && night) ? 40 : 0);
+  return (p.near ? p.near.pois : []).filter(x => x.d <= POI_NAME_M).sort((a, b) => score(a) - score(b))[0] || null;
+}
+
+// AI 이름이 입력 근거에서 나온 것인지 본다. 근거는 두 종류다.
+//  - 구체 지명(카카오 주변 후보, iPhone이 붙인 장소 이름): 통째로·글자 순서대로 줄여서·3글자 이상 겹치면 인정
+//  - 지역 이름(행정구역, 도시·주소뿐인 iPhone 지명): 글자 순서대로 들어 있을 때만 인정('한경면'은 되고 '제주시 공항'은 안 됨)
+// 그래서 환상숲 자리에 '제주공항 인근'처럼 입력에 없는 지명을 붙이면 버리고 카카오·iPhone 이름을 둔다.
+function sources_(p) {
+  const region = [p.near ? p.near.region : '', p.city || ''];
+  const spec = p.near ? p.near.pois.map(x => x.name) : [];
+  [p.iphone, p.name].forEach(n => {
+    if (!n || n === '이름 없음') return;
+    (vague_(n, p) ? region : spec).push(n);
+  });
+  return { spec: spec.filter(Boolean), region: region.filter(Boolean) };
+}
+function grounded_(name, src) {
+  const n = String(name || '').replace(/\s/g, '');
+  if (!n) return false;
+  const clean = a => a.map(x => String(x).replace(/\s/g, ''));
+  const subseq = x => { let k = 0; for (const ch of x) if (ch === n[k]) k++; return k === n.length; };
+  if (clean(src.region).some(x => x.includes(n) || subseq(x))) return true;
+  const need = Math.min(3, n.length);
+  return clean(src.spec).some(x => {
+    if (x.includes(n) || subseq(x)) return true;          // 통째로, 또는 줄임말(제주국제공항 → 제주공항)
+    for (let i = 0; i + need <= n.length; i++) if (x.includes(n.slice(i, i + need))) return true;
+    return false;
+  });
+}
+
+/* ---------- 5-1. 카카오 로컬 API: 좌표 → 행정구역·주변 장소 ---------- */
+// 스크립트 속성 KAKAO_REST_KEY(카카오 앱의 REST API 키)가 없으면 빈 결과를 돌려주고, iPhone 지명만 쓴다.
+// 장소마다 요청 6개(행정구역 1 + 분류 5). 같은 좌표는 6시간 캐시해 다시 묶을 때 재조회하지 않는다.
+function kakaoNear_(places) {
+  const key = prop('KAKAO_REST_KEY');
+  if (!key || !places.length) return places.map(() => null);
+  const cache = CacheService.getScriptCache();
+  const ck = p => ['kn2', p.lat.toFixed(4), p.lng.toFixed(4), p.r || POI_M].join('|');
+  const out = places.map(p => {
+    if (p.name_source === '사람') return null;            // 가족이 고친 이름은 조회하지 않음
+    const c = cache.get(ck(p));
+    return c ? JSON.parse(c) : undefined;
+  });
+  const todo = places.map((p, i) => i).filter(i => out[i] === undefined);
+  const H = { headers: { Authorization: 'KakaoAK ' + key }, muteHttpExceptions: true };
+  const base = 'https://dapi.kakao.com/v2/local/';
+  const per = POI_CATS.length + 1;
+  let warned = false;
+  for (let s = 0; s < todo.length; s += 10) {             // 장소 10곳씩(요청 60개씩) 한꺼번에
+    const part = todo.slice(s, s + 10);
+    const reqs = [];
+    part.forEach(i => {
+      const p = places[i], q = `x=${p.lng}&y=${p.lat}`;
+      reqs.push(Object.assign({ url: `${base}geo/coord2regioncode.json?${q}` }, H));
+      POI_CATS.forEach(c => reqs.push(Object.assign(
+        { url: `${base}search/category.json?category_group_code=${c}&${q}&radius=${p.r || POI_M}&sort=distance&size=5` }, H)));
+    });
+    let res;
+    try {
+      res = UrlFetchApp.fetchAll(reqs);
+      const retry = res.map((r, k) => k).filter(k => res[k].getResponseCode() === 429 || res[k].getResponseCode() >= 500);
+      if (retry.length) {                                  // 일시 오류는 1.5초 뒤 한 번 더
+        Utilities.sleep(1500);
+        UrlFetchApp.fetchAll(retry.map(k => reqs[k])).forEach((r, j) => { res[retry[j]] = r; });
+      }
+    } catch (e) { console.warn('카카오 조회 실패', e); return out.map(x => x || null); }
+    const body = x => { try { return x.getResponseCode() === 200 ? JSON.parse(x.getContentText()) : null; } catch (e) { return null; } };
+    part.forEach((i, j) => {
+      const r = res.slice(j * per, (j + 1) * per);
+      const reg = body(r[0]);
+      if (!reg) {
+        if (!warned) {
+          warned = true;
+          const code = r[0].getResponseCode();
+          console.warn('카카오 응답 오류', code, r[0].getContentText().slice(0, 200),
+            code === 401 || code === 403 ? '→ REST API 키와 앱의 카카오맵(로컬) 사용 설정을 확인하세요' : '');
+        }
+        out[i] = null;
+        return;
+      }
+      const docs = reg.documents || [];
+      const b = docs.find(d => d.region_type === 'B') || docs[0];   // 법정동(…면 …리)이 사람이 아는 이름에 가깝다
+      const pois = [];
+      POI_CATS.forEach((c, k) => ((body(r[k + 1]) || {}).documents || []).forEach(d => pois.push({
+        name: d.place_name, code: c, kind: CAT_KIND[c],
+        cat: (d.category_name || '').split(' > ').slice(-1)[0] || CAT_KIND[c],
+        d: Number(d.distance) || 0
+      })));
+      pois.sort((a, c) => a.d - c.d);
+      const seen = new Set();
+      const v = {
+        region: b ? [b.region_2depth_name, b.region_3depth_name, b.region_4depth_name].filter(Boolean).join(' ') : '',
+        pois: pois.filter(x => !seen.has(x.name) && seen.add(x.name)).slice(0, POI_SEND + 2)
+      };
+      out[i] = v;
+      cache.put(ck(places[i]), JSON.stringify(v), 21600);
+    });
+  }
+  return out.map(x => x || null);
+}
+
+/* ---------- 5-2. 점검·다시 정리 (편집기에서 실행) ---------- */
+// 아래 좌표에 확인하고 싶은 곳(아이폰 사진 정보의 위도·경도)을 넣고 checkSpot 또는 testKakao를 실행한다.
+const CHECK_LAT = 33.32236, CHECK_LNG = 126.26882;
+const REBUILD_ONLY = '';                                   // 여행 이름 일부를 넣으면 rebuildAll이 그 여행만 다시 정리(비우면 전체)
+
+function testKakao() {                                    // KAKAO_REST_KEY 등록 후 한 번 실행해 로그 확인
+  const key = prop('KAKAO_REST_KEY');
+  if (!key) { Logger.log('스크립트 속성에 KAKAO_REST_KEY가 없습니다 (카카오 디벨로퍼스 › 내 애플리케이션 › 앱 키 › REST API 키).'); return; }
+  const r = UrlFetchApp.fetch(`https://dapi.kakao.com/v2/local/geo/coord2regioncode.json?x=${CHECK_LNG}&y=${CHECK_LAT}`,
+    { headers: { Authorization: 'KakaoAK ' + key }, muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) {
+    Logger.log(`카카오 응답 ${r.getResponseCode()}: ${r.getContentText().slice(0, 300)}`);
+    Logger.log('401·403이면 REST API 키가 맞는지, 카카오 디벨로퍼스 앱 설정에서 카카오맵(로컬) 사용이 켜져 있는지 확인하세요.');
+    return;
+  }
+  const v = kakaoNear_([{ lat: CHECK_LAT, lng: CHECK_LNG, r: POI_M, name_source: 'iPhone' }])[0];
+  Logger.log('카카오 연결 정상');
+  Logger.log('행정구역: ' + (v ? v.region : '-'));
+  Logger.log('주변 후보: ' + (v && v.pois.length ? v.pois.map(x => `${x.name}(${x.cat}, ${x.d}m)`).join(', ') : '없음'));
+  const best = v && pickPoi_({ arrive: '2026-01-01 12:00', leave: '2026-01-01 13:00', near: v });
+  Logger.log('iPhone 지명이 지역·주소뿐일 때 붙일 이름: ' + (best ? best.name : (v && v.region) || '-'));
+}
+
+// 그 좌표 500m 안 사진이 사진점 탭에 있는지, 있다면 왜 장소가 되었거나 빠졌는지, 지금 이름과 카카오 후보를 로그로 알려 준다.
+function checkSpot() {
+  const R = rules_(), M = 500;
+  const here = (lat, lng) => dist_(Number(lat), Number(lng), CHECK_LAT, CHECK_LNG) <= M;
+  Logger.log(`기준: 묶음 ${R.cluster_m}m · 최소 ${R.min_photos}장 또는 ${R.min_stay_min}분 · 외딴 사진 ${R.isolated_km}km · 이동 중 ${R.max_speed_kmh}km/h`);
+  const all = rows_('사진점');
+  const near = all.filter(p => here(p.lat, p.lng));
+  if (!near.length) {
+    Logger.log('사진점 탭에 이 좌표 500m 안의 사진이 없습니다 → 단축어 단계에서 빠졌습니다(묶기 규칙과 무관). ' +
+               '공유 앨범 이름, 날짜 범위, 집 반경(home_radius_m)을 확인하세요.');
+  }
+  const trips = Object.fromEntries(rows_('여행').map(t => [t.trip_id, t.title]));
+  [...new Set(near.map(p => p.trip_id))].forEach(id => {
+    const mine = near.filter(p => p.trip_id === id);
+    Logger.log(`\n[${trips[id] || id}] 이 근처 사진 ${mine.length}장 (올린 사람: ${[...new Set(mine.map(p => p.member))].join(', ')})`);
+    const zones = zones_(id);
+    const inZ = mine.filter(p => inZone_(p, zones)).length;
+    if (inZ) Logger.log(`  '지도에서 빼기'로 뺀 범위 안 사진 ${inZ}장 (대시보드 여행 화면에서 되돌리기)`);
+    const pts = all.filter(p => p.trip_id === id && !inZone_(p, zones));
+    const trace = [];
+    cluster_(pts, R, trace);                               // pts가 시각순으로 정렬됨
+    const mv = movingKeys_(pts, R);
+    const mvN = mine.filter(p => mv.has(p.key)).length;
+    if (mvN) Logger.log(`  이동 중 사진으로 빠진 사진 ${mvN}장 (설정 max_speed_kmh ${R.max_speed_kmh}, 0이면 끔)`);
+    const placesNow = rows_('장소').filter(p => p.trip_id === id);
+    trace.filter(g => here(g.lat, g.lng)).forEach(g => {
+      let why = g.fate;
+      if (g.near) {
+        const pl = placesNow.find(p => dist_(Number(p.lat), Number(p.lng), g.near.lat, g.near.lng) <= R.cluster_m);
+        why += ` → 막은 장소: ${pl ? pl.name : '(이름 없음)'} (${g.near.day})`;
+      }
+      Logger.log(`  ${g.day} · ${g.n}장 · ${g.stay_min}분 · ${why}`);
+    });
+    const pin = placesNow.find(p => here(p.lat, p.lng));
+    const shouldPin = trace.some(g => here(g.lat, g.lng) && g.fate.startsWith('장소'));
+    if (pin) Logger.log(`  지금 지도 이름: ${pin.name} (출처 ${pin.name_source})`);
+    else if (shouldPin) Logger.log('  규칙상 장소가 되는데 지도에 없습니다 → 새 버전 배포 후 rebuildAll을 실행하세요.');
+    else Logger.log('  규칙상 버려지는 사진입니다. 설정 탭 isolated_km을 줄이거나 min_photos를 1로 바꾼 뒤 rebuildAll을 실행하면 살아납니다.');
+  });
+  if (prop('KAKAO_REST_KEY')) {
+    const v = kakaoNear_([{ lat: CHECK_LAT, lng: CHECK_LNG, r: POI_M, name_source: 'iPhone' }])[0];
+    if (v) Logger.log(`\n이 좌표의 카카오 후보 · ${v.region}: ` + (v.pois.map(x => `${x.name}(${x.cat}, ${x.d}m)`).join(', ') || '없음'));
+  } else {
+    Logger.log('\nKAKAO_REST_KEY가 없어 주변 장소 후보 없이 iPhone 지명만 씁니다.');
+  }
+}
+
+// 단축어 없이 여행을 지금 규칙으로 다시 묶고 이름을 다시 정한다(여행마다 카카오 조회 + Claude 1회).
+function rebuildAll() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) { Logger.log('다른 올리기가 진행 중입니다. 잠시 뒤 다시 실행하세요.'); return; }
+  try {
+    const t0 = Date.now();
+    const list = rows_('여행').filter(t => !REBUILD_ONLY || String(t.title).includes(REBUILD_ONLY));
+    for (const t of list) {
+      if (Date.now() - t0 > 270000) {                      // Apps Script 6분 제한 전에 멈춤
+        Logger.log(`시간이 길어져 '${t.title}'부터는 못 했습니다 → REBUILD_ONLY에 그 여행 이름을 넣고 다시 실행하세요.`);
+        break;
+      }
+      const r = rebuildTrip_(t.trip_id, { ai: true });
+      Logger.log(`${t.title}: 장소 ${r.places}곳`);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function testAi() {                                       // 키 등록 후 한 번 실행해 로그 확인
   const out = nameWithClaude_(
     { title: '테스트 제주', start_date: '2026-05-01', end_date: '2026-05-03' },
-    [{ arrive: '2026-05-01 11:00', name: '한림읍', photos: 12, lat: 33.3940, lng: 126.2390 },
-     { arrive: '2026-05-01 15:30', name: '안덕면', photos: 8, lat: 33.2360, lng: 126.3220 }]);
+    [{ seq: 1, arrive: '2026-05-01 11:00', leave: '2026-05-01 12:10', name: '한림읍', iphone: '한림읍', photos: 12,
+       name_source: 'iPhone', near: { region: '제주시 한림읍 협재리', pois: [{ name: '협재해수욕장', cat: '해수욕장', d: 80 }] } },
+     { seq: 2, arrive: '2026-05-01 15:30', leave: '2026-05-01 16:40', name: '환상숲곶자왈공원', iphone: '이름 없음', photos: 8,
+       name_source: '카카오', near: { region: '제주시 한경면 저지리', pois: [{ name: '환상숲곶자왈공원', cat: '숲', d: 60 }] } }]);
   Logger.log(JSON.stringify(out, null, 2));
 }
 

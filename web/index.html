@@ -525,7 +525,7 @@ function openTrip(t, doFit = true) {
 }
 function openPlace(t, p) {
   const k = KINDS.includes(p.kind) ? p.kind : '기타';
-  const src = { AI: 'AI가 정리한 이름', iPhone: 'iPhone 지명', 사람: '직접 고친 이름' }[p.name_source] || '';
+  const src = { AI: 'AI가 정리한 이름', 카카오: '카카오 주변 장소', iPhone: 'iPhone 지명', 사람: '직접 고친 이름' }[p.name_source] || '';
   openSheet(`
     <div class="sh-head"><span class="kind" style="--k:${KCOL[k]};width:52px;height:52px;border-radius:15px">${ic('k-' + k)}</span>
       <div><h2>${esc(p.name)}</h2><div class="meta"><span>${esc(k)}</span>${src ? `<span>${ic('i-spark')}${src}</span>` : ''}</div></div>
