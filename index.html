@@ -24,7 +24,7 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-
+ 
 #app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .bar{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:var(--card);border-bottom:1px solid var(--line);z-index:5}
 .appicon{width:42px;height:42px;border-radius:12px;flex:none;object-fit:cover;box-shadow:0 2px 8px rgba(0,0,0,.15);background:var(--acc)}
@@ -33,7 +33,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .ttl small{font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iconbtn{margin-left:auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--tint);display:grid;place-items:center}
 .iconbtn.spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-
+ 
 main{position:relative;overflow:hidden}
 .view{position:absolute;inset:0;overflow:auto;display:none;-webkit-overflow-scrolling:touch}
 .view.on{display:block}
@@ -53,13 +53,15 @@ main{position:relative;overflow:hidden}
     <div class="ttl"><b id="hdTitle">우리가족 여행지도</b><small id="hdSub">함께 다녀온 곳을 한 장의 지도에</small></div>
     <button class="iconbtn" id="btnReload" aria-label="새로고침"><svg class="i"><use href="#i-refresh"/></svg></button>
   </header>
-
+ 
   <main>
 <style>
 .chips{position:absolute;top:10px;left:10px;right:10px;z-index:3;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:7px 14px;font-size:14px;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip .fl{font-size:16px;margin-right:4px}
+.chip small{font-size:12px;opacity:.7;margin-left:4px}
 .fab{position:absolute;right:12px;z-index:3;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center}
 #fabAll{top:58px}
 .maperr{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;z-index:2;background:var(--tint)}
@@ -109,12 +111,12 @@ main{position:relative;overflow:hidden}
       <div id="map"></div>
       <div class="maperr" id="mapErr"><div>
         <svg viewBox="0 0 120 90" width="150" aria-hidden="true"><rect x="10" y="14" width="100" height="62" rx="10" style="fill:var(--card);stroke:var(--line)"/><path d="M10 52 40 34l22 16 18-10 30 20" style="fill:none;stroke:var(--far);stroke-width:4"/><circle cx="84" cy="32" r="8" style="fill:var(--acc)"/></svg>
-        <h3>지도를 불러오지 못했어요</h3><p id="mapErrMsg">카카오 JavaScript 키와 도메인 등록을 확인하세요. 여행 탭은 그대로 쓸 수 있어요.</p></div></div>
+        <h3>지도를 불러오지 못했어요</h3><p id="mapErrMsg">지도 키와 도메인 등록을 확인하세요. 여행 탭은 그대로 쓸 수 있어요.</p></div></div>
       <div class="chips" id="yearsMap"></div>
       <button class="fab" id="fabAll" aria-label="전체 여행 보기"><svg class="i"><use href="#i-target"/></svg></button>
       <div class="sheet" id="sheet"><button class="grab" id="grab" aria-label="카드 접기"><i></i></button><div class="body" id="sheetBody"></div></div>
     </section>
-
+ 
 <style>
 .hero{position:relative;height:168px;overflow:hidden}
 .hero svg{position:absolute;inset:0;width:100%;height:100%}
@@ -160,7 +162,7 @@ main{position:relative;overflow:hidden}
         <div id="list"></div>
       </div>
     </section>
-
+ 
 <style>
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .card h3{margin:0 0 4px;font-size:16.5px;display:flex;align-items:center;gap:8px}
@@ -171,10 +173,14 @@ main{position:relative;overflow:hidden}
 .prev small{color:var(--soft)}
 .fld{display:block;margin-bottom:12px}
 .fld span{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
-.fld input,.fld select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
+.fld input,.fld select{display:block;box-sizing:border-box;margin:0;width:100%;max-width:100%;min-width:0;height:46px;min-height:46px;border:1px solid var(--line);border-radius:12px;background-color:var(--card);padding:0 12px;font-size:16px}
+.fld input[type=date]{-webkit-appearance:none;appearance:none;text-align:left;padding-top:0;padding-bottom:0;line-height:44px}
+.fld input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;line-height:44px}
+.fld input[type=date]::-webkit-datetime-edit{padding:0}
+.fld select{-webkit-appearance:none;appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 .fld input:focus,.fld select:focus{outline:2px solid var(--acc);outline-offset:1px}
 .fld em{display:block;font-style:normal;font-size:12.5px;color:var(--soft);margin-top:5px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
 .sw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .sw button{width:100%;aspect-ratio:1;border-radius:50%;border:3px solid var(--card);background:var(--s);box-shadow:0 0 0 1px var(--line)}
 .sw button.on{box-shadow:0 0 0 2.5px var(--ink)}
@@ -189,7 +195,7 @@ main{position:relative;overflow:hidden}
 .ok{color:#16a37b}.no{color:#e5484d}
 </style>
     <section class="view" id="v-set"><div class="pad" id="setBody"></div></section>
-
+ 
 <style>
 .connect{max-width:420px;margin:0 auto;padding:36px 20px;text-align:center}
 .connect h2{margin:14px 0 6px;font-size:22px}
@@ -203,14 +209,14 @@ main{position:relative;overflow:hidden}
       <button class="btn pri" id="cnBtn" style="width:100%">연결</button>
     </div></section>
   </main>
-
+ 
   <nav class="tabs" id="tabs">
     <button data-tab="map" class="on"><svg class="i"><use href="#i-map"/></svg>지도</button>
     <button data-tab="list"><svg class="i"><use href="#i-bag"/></svg>여행</button>
     <button data-tab="set"><svg class="i"><use href="#i-sliders"/></svg>설정</button>
   </nav>
 </div>
-
+ 
 <style>
 .modal{position:fixed;inset:0;z-index:20;background:rgba(10,12,16,.45);display:none;align-items:flex-end;justify-content:center}
 .modal.on{display:flex}
@@ -224,7 +230,7 @@ main{position:relative;overflow:hidden}
 </style>
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 <div class="toast" id="toast"></div>
-
+ 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z M9 4v13.5 M15 6.5V20"/></symbol>
   <symbol id="i-bag" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7 M8 7v13 M16 7v13"/></symbol>
@@ -238,8 +244,6 @@ main{position:relative;overflow:hidden}
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z M14.5 7.5l3 3"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16 M9.5 7V4.5h5V7 M6 7l1 13h10l1-13 M10 11v5.5 M14 11v5.5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12 M18 6 6 18"/></symbol>
-  <symbol id="i-hide" viewBox="0 0 24 24"><path d="M12 21.5s6.5-5.8 6.5-11a6.5 6.5 0 0 0-13 0c0 5.2 6.5 11 6.5 11z M4 4l16 16"/></symbol>
-  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
@@ -256,16 +260,21 @@ main{position:relative;overflow:hidden}
   <symbol id="k-쇼핑" viewBox="0 0 24 24"><path d="M5 8h14l-1.1 12H6.1z M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
   <symbol id="k-기타" viewBox="0 0 24 24"><path d="M12 21.5s6.5-5.8 6.5-11a6.5 6.5 0 0 0-13 0c0 5.2 6.5 11 6.5 11z"/><circle cx="12" cy="10.5" r="2.4"/></symbol>
 </svg>
-
+ 
 <script>
 {
 /* ① 여기 두 값만 바꾸면 됩니다 */
 const CONFIG = {
-  API: 'https://script.google.com/macros/s/AKfycbxwcZjoQempbnjDMSamwRUfq-LneajdnTUB0TN8PzMULDLxCu-dvRYYu9pS2LlPc_A/exec',   // Apps Script 웹 앱 URL
-  KAKAO_KEY: '9ee188e0e53cff8948ed2c80e46bf725'                                     // 카카오 JavaScript 키 (REST 키 아님)
+  API: 'https://script.google.com/macros/s/DEPLOYMENT_ID/exec',   // Apps Script 웹 앱 URL
+  KAKAO_KEY: 'JAVASCRIPT_KEY',                                    // 카카오 JavaScript 키 (REST 키 아님) — 국내판
+  GOOGLE_KEY: 'GOOGLE_BROWSER_KEY'                                // Google Maps 브라우저 키 (웹사이트 제한) — 국외판
 };
-const VERSION = '2.0 (2026-12-09)';
-
+const VERSION = '3.0 (2026-12-25)';
+// 같은 파일 하나로 두 앱: 주소에 ?m=world가 있으면 국외판(Google 지도·나라 목록), 없으면 국내판(카카오맵)
+const WORLD = new URLSearchParams(location.search).get('m') === 'world';
+const PRE = WORLD ? 'w_' : '';                                   // 앱 이름·아이콘 설정 키(국외판은 w_)
+const LS_APP = WORLD ? 'ftm_app_w' : 'ftm_app';
+ 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = (id, cls = 'i') => `<svg class="${cls}"><use href="#${id}"/></svg>`;
@@ -277,8 +286,13 @@ const KINDS = ['숙소', '식당', '카페', '관광지', '자연', '체험', '�
 const KCOL = { 숙소: '#7c5cff', 식당: '#ff7a1a', 카페: '#a0662b', 관광지: '#1f6fd6', 자연: '#16a37b', 체험: '#e0457b', 쇼핑: '#b04ad6', 기타: '#6b7280' };
 const PALETTE = ['#ff4a1c', '#1f6fd6', '#16a37b', '#b04ad6', '#e0a100', '#e0457b', '#0f9bb5', '#7c5cff'];
 const SWATCH = ['#ff4a1c', '#e0457b', '#b04ad6', '#1f6fd6', '#0f9bb5', '#16a37b', '#e0a100', '#14181f'];
-const DEF_APP = { app_title: '우리가족 여행지도', app_subtitle: '함께 다녀온 곳을 한 장의 지도에', app_icon: 'pin', app_color: '#ff4a1c', app_icon_img: '' };
-
+const DEF_APP = WORLD
+  ? { app_title: '우리가족 여행지도(국외)', app_subtitle: '함께 다녀온 나라를 한 장의 세계 지도에', app_icon: 'plane', app_color: '#1f6fd6', app_icon_img: '' }
+  : { app_title: '우리가족 여행지도', app_subtitle: '함께 다녀온 곳을 한 장의 지도에', app_icon: 'pin', app_color: '#ff4a1c', app_icon_img: '' };
+const APP_KEYS = ['app_title', 'app_subtitle', 'app_icon', 'app_color', 'app_icon_img'];
+const appOf = a => Object.fromEntries(APP_KEYS.map(k => [k, a && (PRE + k) in a ? String(a[PRE + k]) : DEF_APP[k]]));
+const flag = c => /^[A-Z]{2}$/.test(c || '') ? String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt(0))) : '';
+ 
 /* 홈 화면 아이콘 모양 6가지 (24칸 격자, 흰색) — C는 배경색으로 바뀜 */
 const GLYPH = {
   pin: '<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="#fff"/><circle cx="12" cy="10" r="2.8" fill="C"/>',
@@ -301,10 +315,10 @@ function pngFromSvg(svg) {                                 // 홈 화면 아이�
     img.src = svgUrl(svg);
   });
 }
-
+ 
 const S = { token: '', edit: '', editName: '', data: null, year: '', q: '', tab: 'map', map: null, clu: null, geo: null,
-  route: null, stops: [], current: null, draft: null, sheetMin: false };
-
+  route: null, stops: [], current: null, draft: null, sheetMin: false, country: '', pins: [] };
+ 
 /* ---------- 연결 정보 ---------- */
 function readLink(text) {
   const h = String(text || '').includes('#') ? String(text).split('#')[1] : '';
@@ -318,13 +332,13 @@ function boot() {
   S.token = LS.get('ftm_token');
   S.edit = LS.get('ftm_edit');
   S.editName = LS.get('ftm_edit_name');
-  applyApp(Object.assign({}, DEF_APP, safeJSON(LS.get('ftm_app'))));
+  applyApp(Object.assign({}, DEF_APP, safeJSON(LS.get(LS_APP))));
   if (!S.token) return setTab('connect');
-  loadKakao();
+  M.load();
   load();
 }
 const safeJSON = s => { try { return JSON.parse(s) || {}; } catch (e) { return {}; } };
-
+ 
 /* ---------- 서버 ---------- */
 async function apiGet(params) {
   const u = new URL(CONFIG.API);
@@ -341,13 +355,16 @@ async function load(keepView) {
   try {
     const d = await apiGet({ action: 'trips', token: S.token });
     if (d.error) { toast('링크(토큰)가 올바르지 않습니다'); LS.set('ftm_token', ''); S.token = ''; return setTab('connect'); }
-    d.trips = (d.trips || []).filter(t => t.trip_id);
-    d.places = d.places || [];
+    // 국내판은 국외가 아닌 여행(아직 판별 전 포함), 국외판은 국외 여행만
+    d.allTrips = (d.trips || []).filter(t => t.trip_id);
+    d.trips = d.allTrips.filter(t => WORLD ? t.region === '국외' : t.region !== '국외');
+    const ids = new Set(d.trips.map(t => t.trip_id));
+    d.places = (d.places || []).filter(p => ids.has(p.trip_id));
     S.data = d;
-    const app = Object.assign({}, DEF_APP, d.app || {});
-    LS.set('ftm_app', JSON.stringify(Object.assign({}, app, { app_icon_img: app.app_icon_img.length < 60000 ? app.app_icon_img : '' })));
+    const app = appOf(d.app);
+    LS.set(LS_APP, JSON.stringify(Object.assign({}, app, { app_icon_img: app.app_icon_img.length < 60000 ? app.app_icon_img : '' })));
     applyApp(app);
-    renderYears(); renderList(); renderSettings();
+    renderYears(); renderList(); renderSettings(); M.countries();
     if (S.map) renderPins(!keepView);
     if (S.current) {
       const t = S.data.trips.find(x => x.trip_id === S.current.trip_id);
@@ -358,7 +375,7 @@ async function load(keepView) {
     toast('서버에 연결하지 못했습니다. 웹 앱 주소와 배포를 확인하세요.');
   } finally { $('#btnReload').classList.remove('spin'); }
 }
-
+ 
 /* ---------- 계산 도우미 ---------- */
 const ymd = s => String(s || '').slice(0, 10);
 const dot = s => ymd(s).replace(/-/g, '.');
@@ -394,7 +411,7 @@ function memberChips(t) {
     return `<span class="who" style="--m:${esc(m && /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#9aa3ae')}"><i></i>${esc(n)}</span>`;
   }).join(' ');
 }
-
+ 
 /* ---------- 앱 모양(제목·아이콘) ---------- */
 async function applyApp(app) {
   const color = /^#[0-9a-f]{6}$/i.test(app.app_color) ? app.app_color : DEF_APP.app_color;
@@ -409,40 +426,147 @@ async function applyApp(app) {
   const png = app.app_icon_img || await pngFromSvg(svg);
   if (png) document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(l => { l.href = png; });
 }
-
-/* ---------- 카카오맵 ---------- */
-function loadKakao() {
-  if (!CONFIG.KAKAO_KEY || CONFIG.KAKAO_KEY === 'JAVASCRIPT_KEY') return mapError('index.html 맨 아래 CONFIG에 카카오 JavaScript 키를 넣어 주세요.');
-  const s = document.createElement('script');
-  s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(CONFIG.KAKAO_KEY)}&autoload=false&libraries=services,clusterer`;
-  s.onload = () => { try { kakao.maps.load(initMap); } catch (e) { mapError(); } };
-  s.onerror = () => mapError();
-  document.head.appendChild(s);
-  setTimeout(() => { if (!S.map) mapError(); }, 12000);
-}
+ 
+/* ---------- 지도: 국내판은 카카오맵, 국외판은 Google 지도. 아래 M이 둘의 차이를 감춤 ---------- */
 function mapError(msg) {
   if (S.map) return;
   if (msg) $('#mapErrMsg').textContent = msg;
   $('#mapErr').classList.add('on');
 }
-function initMap() {
-  $('#mapErr').classList.remove('on');
-  S.map = new kakao.maps.Map($('#map'), { center: new kakao.maps.LatLng(36.3, 127.8), level: 13 });
-  S.clu = new kakao.maps.MarkerClusterer({ map: S.map, averageCenter: true, minLevel: 10, styles: [{
-    width: '44px', height: '44px', background: getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#ff4a1c',
-    color: '#fff', textAlign: 'center', lineHeight: '38px', borderRadius: '22px', border: '3px solid #fff', fontWeight: '800', boxShadow: '0 3px 8px rgba(0,0,0,.3)' }] });
-  S.geo = new kakao.maps.services.Geocoder();
-  kakao.maps.event.addListener(S.map, 'click', closeSheet);
-  if (S.data) renderPins(true);
-}
-const LL = (lat, lng) => new kakao.maps.LatLng(Number(lat), Number(lng));
-function fit(points, bottomPad) {
-  if (!S.map || !points.length) return;
-  if (points.length === 1) { S.map.setLevel(7); S.map.setCenter(points[0]); if (bottomPad) S.map.panBy(0, bottomPad / 2); return; }
-  const b = new kakao.maps.LatLngBounds();
-  points.forEach(p => b.extend(p));
-  S.map.setBounds(b, 90, 50, (bottomPad || 0) + 50, 50);
-}
+const pinSvg = (color, glyph) => `<svg xmlns="http://www.w3.org/2000/svg" width="38" height="46" viewBox="0 0 38 46"><path d="M19 45S36 29.5 36 18A17 17 0 1 0 2 18c0 11.5 17 27 17 27z" fill="${color}" stroke="#fff" stroke-width="2.5"/>${glyph ? `<text x="19" y="24" text-anchor="middle" font-size="15">${glyph}</text>` : '<circle cx="19" cy="18" r="6" fill="#fff"/>'}</svg>`;
+ 
+const KAKAO = {
+  load() {
+    if (!CONFIG.KAKAO_KEY || CONFIG.KAKAO_KEY === 'JAVASCRIPT_KEY') return mapError('index.html 맨 아래 CONFIG에 카카오 JavaScript 키를 넣어 주세요.');
+    const s = document.createElement('script');
+    s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(CONFIG.KAKAO_KEY)}&autoload=false&libraries=services,clusterer`;
+    s.onload = () => { try { kakao.maps.load(() => this.init()); } catch (e) { mapError(); } };
+    s.onerror = () => mapError();
+    document.head.appendChild(s);
+    setTimeout(() => { if (!S.map) mapError(); }, 12000);
+  },
+  init() {
+    $('#mapErr').classList.remove('on');
+    S.map = new kakao.maps.Map($('#map'), { center: new kakao.maps.LatLng(36.3, 127.8), level: 13 });
+    S.clu = new kakao.maps.MarkerClusterer({ map: S.map, averageCenter: true, minLevel: 10, styles: [{
+      width: '44px', height: '44px', background: getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#ff4a1c',
+      color: '#fff', textAlign: 'center', lineHeight: '38px', borderRadius: '22px', border: '3px solid #fff', fontWeight: '800', boxShadow: '0 3px 8px rgba(0,0,0,.3)' }] });
+    S.geo = new kakao.maps.services.Geocoder();
+    kakao.maps.event.addListener(S.map, 'click', closeSheet);
+    if (S.data) renderPins(true);
+  },
+  ll: (lat, lng) => new kakao.maps.LatLng(Number(lat), Number(lng)),
+  fit(points, bottomPad) {
+    if (!S.map || !points.length) return;
+    if (points.length === 1) { S.map.setLevel(7); S.map.setCenter(points[0]); if (bottomPad) S.map.panBy(0, bottomPad / 2); return; }
+    const b = new kakao.maps.LatLngBounds();
+    points.forEach(p => b.extend(p));
+    S.map.setBounds(b, 90, 50, (bottomPad || 0) + 50, 50);
+  },
+  pins(list) {
+    S.clu.clear();
+    S.clu.addMarkers(list.map(t => new kakao.maps.CustomOverlay({
+      position: this.ll(t.center_lat, t.center_lng), content: pinEl(t, S.current && S.current.trip_id === t.trip_id), yAnchor: 1, clickable: true })));
+  },
+  route(path, color) {
+    S.route = new kakao.maps.Polyline({ path, strokeWeight: 5, strokeColor: color, strokeOpacity: .85, strokeStyle: 'solid' });
+    S.route.setMap(S.map);
+  },
+  stop(p, color, onClick) {
+    const el = document.createElement('div');
+    el.className = 'stop'; el.style.setProperty('--c', color); el.textContent = p.seq;
+    el.onclick = ev => { ev.stopPropagation(); onClick(); };
+    const o = new kakao.maps.CustomOverlay({ position: this.ll(p.lat, p.lng), content: el, clickable: true, zIndex: 3 });
+    o.setMap(S.map);
+    return o;
+  },
+  panTo(p) { S.map.panTo(p); },
+  relayout() { S.map.relayout(); },
+  countries() {},
+  address(p, el) {                                         // 카카오 로컬 결과는 화면에만 보여 주고 저장하지 않음
+    if (!S.geo) return;
+    S.geo.coord2Address(Number(p.lng), Number(p.lat), (r, st) => {
+      el.innerHTML = ic('k-기타') + esc(st === kakao.maps.services.Status.OK
+        ? (r[0].road_address ? r[0].road_address.address_name : r[0].address.address_name) : '주소 정보 없음');
+    });
+  },
+  name: '카카오 지도'
+};
+ 
+const GOOGLE = {
+  load() {
+    if (!CONFIG.GOOGLE_KEY || CONFIG.GOOGLE_KEY === 'GOOGLE_BROWSER_KEY') return mapError('index.html 맨 아래 CONFIG에 Google Maps 브라우저 키를 넣어 주세요.');
+    window.__ftmGoogle = () => this.init().catch(() => mapError());
+    window.gm_authFailure = () => { S.map = null; mapError('Google 지도 키가 거절됐어요. 키의 웹사이트 제한과 Maps JavaScript API 사용 설정을 확인하세요.'); };
+    const s = document.createElement('script');
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(CONFIG.GOOGLE_KEY)}&language=ko&region=KR&loading=async&callback=__ftmGoogle`;
+    s.onerror = () => mapError();
+    document.head.appendChild(s);
+    setTimeout(() => { if (!S.map) mapError(); }, 12000);
+  },
+  async init() {
+    await google.maps.importLibrary('maps');
+    await google.maps.importLibrary('marker');
+    $('#mapErr').classList.remove('on');
+    S.map = new google.maps.Map($('#map'), { center: { lat: 30, lng: 60 }, zoom: 2, minZoom: 2, disableDefaultUI: true, zoomControl: true,
+      gestureHandling: 'greedy', clickableIcons: false, backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--tint').trim() });
+    S.map.addListener('click', closeSheet);
+    this.loadShapes();
+    if (S.data) { this.countries(); renderPins(true); }
+  },
+  ll: (lat, lng) => new google.maps.LatLng(Number(lat), Number(lng)),
+  fit(points, bottomPad) {
+    if (!S.map || !points.length) return;
+    if (points.length === 1) { S.map.setCenter(points[0]); S.map.setZoom(13); if (bottomPad) S.map.panBy(0, bottomPad / 2); return; }
+    const b = new google.maps.LatLngBounds();
+    points.forEach(p => b.extend(p));
+    S.map.fitBounds(b, { top: 100, left: 40, right: 40, bottom: (bottomPad || 0) + 40 });
+  },
+  pins(list) {
+    S.pins.forEach(m => m.setMap(null));
+    S.pins = list.map(t => {
+      const sel = S.current && S.current.trip_id === t.trip_id, w = sel ? 44 : 36;
+      const m = new google.maps.Marker({ position: this.ll(t.center_lat, t.center_lng), map: S.map, title: t.title, zIndex: sel ? 5 : 1,
+        icon: { url: svgUrl(pinSvg(tripColor(t), flag(tripCountries(t)[0]))), scaledSize: new google.maps.Size(w, w * 46 / 38), anchor: new google.maps.Point(w / 2, w * 46 / 38) } });
+      m.addListener('click', () => openTrip(t));
+      return m;
+    });
+  },
+  route(path, color) {
+    S.route = new google.maps.Polyline({ path, geodesic: true, strokeColor: color, strokeOpacity: .85, strokeWeight: 4, map: S.map });
+  },
+  stop(p, color, onClick) {
+    const m = new google.maps.Marker({ position: this.ll(p.lat, p.lng), map: S.map, zIndex: 3,
+      icon: { path: google.maps.SymbolPath.CIRCLE, scale: 12, fillColor: color, fillOpacity: 1, strokeColor: '#fff', strokeWeight: 2.5 },
+      label: { text: String(p.seq), color: '#fff', fontSize: '12px', fontWeight: '800' } });
+    m.addListener('click', onClick);
+    return m;
+  },
+  panTo(p) { S.map.panTo(p); },
+  relayout() {},
+  // 다녀온 나라 색칠: countries.json(Natural Earth 1:110m, 공개 데이터)을 지도 Data 층에 올림
+  loadShapes() {
+    fetch('countries.json').then(r => r.json()).then(g => {
+      S.map.data.addGeoJson(g);
+      S.map.data.addListener('click', e => { const c = e.feature.getProperty('c'); if (visited().has(c)) selectCountry(c); else closeSheet(); });
+      this.countries();
+    }).catch(() => {});
+  },
+  countries() {
+    if (!S.map || !S.map.data) return;
+    const v = visited(), acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#1f6fd6';
+    S.map.data.setStyle(f => {
+      const c = f.getProperty('c');
+      if (!v.has(c)) return { fillOpacity: 0, strokeOpacity: 0, clickable: false };
+      return { fillColor: acc, fillOpacity: S.country === c ? .45 : .22, strokeColor: acc, strokeWeight: S.country === c ? 2 : 1, strokeOpacity: .8 };
+    });
+  },
+  address(p, el) { el.innerHTML = ic('k-기타') + esc([flag(p.country), p.country_name].filter(Boolean).join(' ') || '나라 정보 없음'); },
+  name: 'Google 지도'
+};
+const M = WORLD ? GOOGLE : KAKAO;
+const LL = (lat, lng) => M.ll(lat, lng);
+const fit = (points, bottomPad) => M.fit(points, bottomPad);
 function pinEl(t, sel) {
   const el = document.createElement('button');
   el.className = 'pin' + (sel ? ' sel' : '');
@@ -453,18 +577,38 @@ function pinEl(t, sel) {
 }
 function renderPins(doFit) {
   if (!S.map) return;
-  S.clu.clear();
-  const list = trips().filter(hasPos);
-  S.clu.addMarkers(list.map(t => new kakao.maps.CustomOverlay({
-    position: LL(t.center_lat, t.center_lng), content: pinEl(t, S.current && S.current.trip_id === t.trip_id), yAnchor: 1, clickable: true })));
-  if (doFit) fit(list.map(t => LL(t.center_lat, t.center_lng)));
+  const list = mapTrips().filter(hasPos);
+  M.pins(list);
+  if (!doFit) return;
+  if (WORLD && S.country) return fit(countryPlaces(S.country).map(p => LL(p.lat, p.lng)));
+  fit(list.map(t => LL(t.center_lat, t.center_lng)));
 }
 function clearRoute() {
   if (S.route) S.route.setMap(null);
   S.stops.forEach(o => o.setMap(null));
   S.route = null; S.stops = [];
 }
-
+ 
+/* ---------- 국외판: 나라 목록 ---------- */
+const tripCountries = t => [...new Set(placesOf(t).map(p => p.country).filter(c => c && c !== 'KR'))];
+const countryPlaces = c => (S.data ? S.data.places : []).filter(p => p.country === c);
+const visited = () => new Set((S.data ? S.data.places : []).map(p => p.country).filter(c => c && c !== 'KR'));
+function countryList() {                                    // 나라마다 이름·여행 수·최근 방문일, 최근 방문 순
+  const m = {};
+  (S.data ? S.data.trips : []).forEach(t => tripCountries(t).forEach(c => {
+    const x = m[c] || (m[c] = { c, name: '', trips: 0, last: '' });
+    x.trips++;
+    if (ymd(t.start_date) > x.last) x.last = ymd(t.start_date);
+    const p = placesOf(t).find(p => p.country === c && p.country_name); if (p) x.name = p.country_name;
+  }));
+  return Object.values(m).sort((a, b) => b.last.localeCompare(a.last));
+}
+function mapTrips() { return trips().filter(t => !WORLD || !S.country || tripCountries(t).includes(S.country)); }
+function selectCountry(c) {
+  S.country = S.country === c ? '' : c;
+  closeSheet(); renderYears(); M.countries(); renderPins(true);
+}
+ 
 /* ---------- 지도 위 카드 ---------- */
 function openSheet(html) {
   $('#sheetBody').innerHTML = html;
@@ -487,18 +631,8 @@ function openTrip(t, doFit = true) {
   S.current = t;
   const ps = placesOf(t), color = tripColor(t);
   const path = ps.map(p => LL(p.lat, p.lng));
-  if (path.length > 1) {
-    S.route = new kakao.maps.Polyline({ path, strokeWeight: 5, strokeColor: color, strokeOpacity: .85, strokeStyle: 'solid' });
-    S.route.setMap(S.map);
-  }
-  S.stops = ps.map(p => {
-    const el = document.createElement('div');
-    el.className = 'stop'; el.style.setProperty('--c', color); el.textContent = p.seq;
-    el.onclick = ev => { ev.stopPropagation(); openPlace(t, p); };
-    const o = new kakao.maps.CustomOverlay({ position: LL(p.lat, p.lng), content: el, clickable: true, zIndex: 3 });
-    o.setMap(S.map);
-    return o;
-  });
+  if (path.length > 1) M.route(path, color);
+  S.stops = ps.map(p => M.stop(p, color, () => openPlace(t, p)));
   renderPins(false);
   const k = topKind(t);
   openSheet(`
@@ -506,15 +640,13 @@ function openTrip(t, doFit = true) {
       <div><h2>${esc(t.title)}</h2><div class="meta"><span>${ic('i-cal')}${esc(rangeTxt(t))} · ${spanTxt(t)}</span></div></div>
       <button class="x" data-act="close" aria-label="닫기">${ic('i-x')}</button></div>
     <div class="more">
-      <div class="meta" style="margin-bottom:6px">${memberChips(t)}<span>${ic('k-기타')}장소 ${ps.length}곳</span><span>${ic('i-photo')}사진 ${photosOf(t)}장</span></div>
+      <div class="meta" style="margin-bottom:6px">${memberChips(t)}${countryTxt(t)}<span>${ic('k-기타')}장소 ${ps.length}곳</span><span>${ic('i-photo')}사진 ${photosOf(t)}장</span></div>
       ${t.summary ? `<div class="sum"><b>${ic('i-spark')}AI 요약</b>${esc(t.summary)}</div>` : ''}
       <div class="btns">${albumBtn(t, '공유 앨범 열기')}<button class="btn" data-act="edit">${ic('i-pen')}수정</button></div>
       ${ps.length ? `<ol class="stops">${ps.map(p => `<li data-pid="${esc(p.place_id)}"><span class="kind" style="--k:${KCOL[p.kind] || KCOL.기타}">${ic('k-' + (KINDS.includes(p.kind) ? p.kind : '기타'))}</span>
         <div><b>${esc(p.name)}</b><small>${esc(hm(p.arrive))} · 사진 ${esc(p.photos)}장 · ${esc(p.kind || '기타')}</small></div><span class="n">${esc(p.seq)}</span></li>`).join('')}</ol>`
         : `<div class="empty">${ic('i-phone')}<p>아직 장소가 없어요. 단축어 '여행지도 올리기'를 실행해 주세요.</p></div>`}
-      ${zonesOf(t).length ? `<button class="btn dim" data-act="restore" style="width:100%;margin-top:10px">${ic('i-undo')}뺀 장소 ${zonesOf(t).length}곳 되돌리기 <small style="font-weight:500">(${esc(zonesOf(t).map(z => z.name).join(', '))})</small></button>` : ''}
     </div>`);
-  const rb = $('#sheetBody').querySelector('[data-act="restore"]'); if (rb) rb.onclick = () => confirmRestore(t);
   $('#sheetBody').querySelectorAll('[data-pid]').forEach(li => { li.onclick = () => openPlace(t, ps.find(p => p.place_id === li.dataset.pid)); });
   $('#sheetBody').querySelector('[data-act="close"]').onclick = closeSheet;
   $('#sheetBody').querySelectorAll('[data-act="edit"]').forEach(b => { b.onclick = () => editTrip(t); });
@@ -525,7 +657,7 @@ function openTrip(t, doFit = true) {
 }
 function openPlace(t, p) {
   const k = KINDS.includes(p.kind) ? p.kind : '기타';
-  const src = { AI: 'AI가 정리한 이름', iPhone: 'iPhone 지명', 사람: '직접 고친 이름' }[p.name_source] || '';
+  const src = { AI: 'AI가 정리한 이름', iPhone: 'iPhone 지명', 카카오: '카카오 지도 장소', Google: 'Google 지도 장소', 사람: '직접 고친 이름' }[p.name_source] || '';
   openSheet(`
     <div class="sh-head"><span class="kind" style="--k:${KCOL[k]};width:52px;height:52px;border-radius:15px">${ic('k-' + k)}</span>
       <div><h2>${esc(p.name)}</h2><div class="meta"><span>${esc(k)}</span>${src ? `<span>${ic('i-spark')}${src}</span>` : ''}</div></div>
@@ -534,42 +666,49 @@ function openPlace(t, p) {
       <div class="meta" style="flex-direction:column;align-items:flex-start;gap:6px">
         <span>${ic('i-clock')}${esc(hm(p.arrive))} – ${esc(String(p.leave).slice(11, 16))}</span>
         <span>${ic('i-photo')}사진 ${esc(p.photos)}장</span>
-        <span id="addr">${ic('k-기타')}주소 확인 중…</span></div>
+        <span id="addr">${ic('k-기타')}${WORLD ? '' : '주소 확인 중…'}</span></div>
       <div class="btns">${albumBtn(t, '이 날 사진 보기')}<button class="btn" data-act="rename">${ic('i-pen')}이름 고치기</button></div>
-      <div class="btns" style="margin-top:0"><button class="btn dim" data-act="back">${ic('i-back')}여행으로</button><button class="btn danger" data-act="exclude">${ic('i-hide')}지도에서 빼기</button></div>
+      <button class="btn dim" data-act="back" style="width:100%">${ic('i-back')}${esc(t.title)}(으)로 돌아가기</button>
     </div>`);
-  $('#sheetBody').querySelector('[data-act="exclude"]').onclick = () => confirmExclude(t, p);
   $('#sheetBody').querySelector('[data-act="close"]').onclick = closeSheet;
   $('#sheetBody').querySelector('[data-act="back"]').onclick = () => openTrip(t, false);
   $('#sheetBody').querySelector('[data-act="rename"]').onclick = () => editPlace(t, p);
   const eb = $('#sheetBody').querySelector('[data-act="edit"]'); if (eb) eb.onclick = () => editTrip(t);
-  if (S.map) S.map.panTo(LL(p.lat, p.lng));
-  // 카카오 로컬 결과는 화면에만 보여 주고 저장하지 않음(카카오맵 API 데이터 저장 금지 정책)
-  if (S.geo) S.geo.coord2Address(Number(p.lng), Number(p.lat), (r, st) => {
-    const el = $('#addr'); if (!el) return;
-    el.innerHTML = ic('k-기타') + esc(st === kakao.maps.services.Status.OK
-      ? (r[0].road_address ? r[0].road_address.address_name : r[0].address.address_name) : '주소 정보 없음');
-  });
+  if (S.map) M.panTo(LL(p.lat, p.lng));
+  M.address(p, $('#addr'));
 }
-
+ 
 /* ---------- 연도 칩·여행 목록 ---------- */
 function renderYears() {
   const ys = [...new Set((S.data ? S.data.trips : []).map(t => ymd(t.start_date).slice(0, 4)).filter(Boolean))].sort().reverse();
   const html = ['', ...ys].map(y => `<button class="chip${S.year === y ? ' on' : ''}" data-y="${y}">${y || '전체'}</button>`).join('');
-  ['#yearsMap', '#yearsList'].forEach(sel => {
-    $(sel).innerHTML = html;
-    $(sel).onclick = e => { const b = e.target.closest('[data-y]'); if (!b) return; S.year = b.dataset.y; renderYears(); renderList(); closeSheet(); renderPins(true); };
-  });
+  const yearClick = e => { const b = e.target.closest('[data-y]'); if (!b) return; S.year = b.dataset.y; renderYears(); renderList(); closeSheet(); renderPins(true); };
+  // 국외판 지도 위에는 연도 대신 다녀온 나라 목록(최근 방문 순). 누르면 그 나라로 이동, 다시 누르면 전체
+  const sels = WORLD ? ['#yearsList'] : ['#yearsMap', '#yearsList'];
+  sels.forEach(sel => { $(sel).innerHTML = html; $(sel).onclick = yearClick; });
+  if (!WORLD) return;
+  const cs = countryList();
+  $('#yearsMap').innerHTML = `<button class="chip${S.country ? '' : ' on'}" data-c="">전체<small>${cs.length}개국</small></button>` +
+    cs.map(x => `<button class="chip${S.country === x.c ? ' on' : ''}" data-c="${esc(x.c)}"><span class="fl">${flag(x.c)}</span>${esc(x.name || x.c)}<small>${x.trips}번</small></button>`).join('');
+  $('#yearsMap').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; b.dataset.c ? selectCountry(b.dataset.c) : (S.country = '', closeSheet(), renderYears(), M.countries(), renderPins(true)); };
+}
+function countryTxt(t) {
+  if (!WORLD) return '';
+  const cs = tripCountries(t);
+  if (!cs.length) return '';
+  const name = c => { const p = placesOf(t).find(p => p.country === c && p.country_name); return p ? p.country_name : c; };
+  return `<span>${cs.map(c => `${flag(c)} ${esc(name(c))}`).join(' · ')}</span>`;
 }
 function renderList() {
   const all = trips();
   const days = all.reduce((s, t) => s + nights(t) + 1, 0);
   const pc = all.reduce((s, t) => s + placesOf(t).length, 0);
+  const nc = new Set(all.flatMap(t => tripCountries(t))).size;
   $('#statMain').textContent = `${S.year ? S.year + '년 ' : ''}여행 ${all.length}번`;
-  $('#statSub').textContent = all.length ? `${days}일 · 장소 ${pc}곳 · 사진 ${all.reduce((s, t) => s + photosOf(t), 0)}장` : '아직 기록이 없어요';
+  $('#statSub').textContent = all.length ? `${WORLD ? `${nc}개국 · ` : ''}${days}일 · 장소 ${pc}곳 · 사진 ${all.reduce((s, t) => s + photosOf(t), 0)}장` : '아직 기록이 없어요';
   if (!all.length) {
     $('#list').innerHTML = `<div class="empty"><svg viewBox="0 0 120 90" width="140" aria-hidden="true"><rect x="22" y="30" width="76" height="50" rx="9" style="fill:var(--acc)"/><path d="M46 30v-8a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v8" style="fill:none;stroke:var(--ink);stroke-width:5"/><path d="M40 38v34M80 38v34" stroke="#fff" stroke-width="4" opacity=".55"/></svg>
-      <h3>${S.q || S.year ? '조건에 맞는 여행이 없어요' : '첫 여행을 기다리고 있어요'}</h3><p>iPhone 단축어 '여행 만들기'로 여행을 등록하고,<br>다녀와서 '여행지도 올리기'를 실행하세요.</p></div>`;
+      <h3>${S.q || S.year ? '조건에 맞는 여행이 없어요' : WORLD ? '첫 해외여행을 기다리고 있어요' : '첫 여행을 기다리고 있어요'}</h3><p>iPhone 단축어 '여행 만들기'로 여행을 등록하고,<br>다녀와서 '여행지도 올리기'를 실행하세요.${WORLD ? '<br>해외 사진이면 국외판으로 자동으로 옮겨져요.' : ''}</p></div>`;
     return;
   }
   $('#list').innerHTML = all.map(t => {
@@ -577,7 +716,7 @@ function renderList() {
     return `<article class="trip" data-id="${esc(t.trip_id)}">
       <div class="stamp" style="--c:${c}">${ic('k-' + topKind(t))}<em>${esc(ymd(t.start_date).slice(5).replace('-', '.'))}</em></div>
       <div class="tm"><h3>${esc(t.title)}</h3>
-        <div class="meta"><span>${ic('i-cal')}${esc(rangeTxt(t))} · ${spanTxt(t)}</span><span>${ic('k-기타')}${ps.length}곳</span><span>${ic('i-photo')}${photosOf(t)}장</span></div>
+        <div class="meta">${countryTxt(t)}<span>${ic('i-cal')}${esc(rangeTxt(t))} · ${spanTxt(t)}</span><span>${ic('k-기타')}${ps.length}곳</span><span>${ic('i-photo')}${photosOf(t)}장</span></div>
         ${t.members ? `<div class="meta" style="margin-top:6px">${memberChips(t)}</div>` : ''}
         ${t.summary ? `<p class="sum">${esc(t.summary)}</p>` : ''}
         <div class="acts">
@@ -599,7 +738,7 @@ $('#list').addEventListener('click', e => {
   setTimeout(() => openTrip(t), 60);
 });
 $('#q').addEventListener('input', e => { S.q = e.target.value; renderList(); renderPins(false); });
-
+ 
 /* ---------- 편집 (가족 토큰 필요) ---------- */
 function modal(html) { $('#modalBox').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal() { $('#modal').classList.remove('on'); }
@@ -640,13 +779,22 @@ function editTrip(t) {
         <label class="fld"><span>종료일</span><input id="fEnd" type="date" value="${esc(ymd(t.end_date))}"></label></div>
       <label class="fld"><span>함께 간 사람</span><input id="fMem" maxlength="40" value="${esc(t.members)}" placeholder="예: 아빠, 엄마"></label>
       <label class="fld"><span>공유 앨범 링크</span><input id="fUrl" type="url" inputmode="url" value="${esc(t.album_url)}" placeholder="https://www.icloud.com/…"><em>날짜를 바꿨다면 단축어 '여행지도 올리기'를 다시 실행해 장소를 새로 만드세요.</em></label>
+      <div class="two"><label class="fld"><span>구분</span><select id="fRegion">${[['', '자동'], ['국내', '국내'], ['국외', '국외']].map(([v, l]) => `<option value="${v}"${String(t.region || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="fld"><span>현지 시간대</span><select id="fTz"><option value="">자동</option>${tzOptions(t.timezone)}</select></label></div>
+      <p class="meta" style="margin:-4px 0 4px">구분과 시간대는 첫 업로드 때 사진 위치로 자동으로 정해져요. 틀렸을 때만 바꾸면 장소를 다시 묶어요.</p>
       <div class="btns"><button class="btn danger" id="mDel" style="flex:0 0 auto">${ic('i-trash')}삭제</button><button class="btn" id="mCancel">취소</button><button class="btn pri" id="mSave">저장</button></div>`);
     $('#mCancel').onclick = closeModal;
     $('#mDel').onclick = () => confirmDelete(t);
-    $('#mSave').onclick = e => run(e.currentTarget, 'updateTrip', {
+    $('#mSave').onclick = e => { const reg = $('#fRegion').value; return run(e.currentTarget, 'updateTrip', {
       trip_id: t.trip_id, title: $('#fTitle').value, start_date: $('#fStart').value, end_date: $('#fEnd').value,
-      members: $('#fMem').value, album_url: $('#fUrl').value }, () => toast('여행을 수정했어요'));
+      members: $('#fMem').value, album_url: $('#fUrl').value, region: $('#fRegion').value, timezone: $('#fTz').value },
+      r => toast(reg && (reg === '국외') !== WORLD ? `${reg}판으로 옮겼어요. ${reg}판에서 볼 수 있어요.` : r.rebuilt ? '여행을 수정하고 장소를 다시 묶었어요' : '여행을 수정했어요')); };
   });
+}
+function tzOptions(cur) {
+  const list = (S.data && S.data.tz_list) || [];
+  const has = list.some(([v]) => v === cur);
+  return (cur && !has ? [[cur, cur]] : []).concat(list).map(([v, l]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}${l === v ? '' : ` (${esc(v.split('/').pop().replace(/_/g, ' '))})`}</option>`).join('');
 }
 function confirmDelete(t) {
   needEdit(() => {
@@ -657,27 +805,6 @@ function confirmDelete(t) {
       <div class="btns"><button class="btn" id="mCancel">취소</button><button class="btn pri" id="mGo" style="background:#e5484d;border-color:#e5484d">지우기</button></div>`);
     $('#mCancel').onclick = closeModal;
     $('#mGo').onclick = e => run(e.currentTarget, 'deleteTrip', { trip_id: t.trip_id }, () => { closeSheet(); toast('여행을 지웠어요'); });
-  });
-}
-const zonesOf = t => ((S.data && S.data.excluded) || []).filter(z => z.trip_id === t.trip_id);
-function confirmExclude(t, p) {
-  needEdit(() => {
-    modal(`<h3>${ic('i-hide')}이 장소를 지도에서 뺄까요?</h3>
-      <p style="margin:0 0 6px"><b>${esc(p.name)}</b> · 사진 ${esc(p.photos)}장</p>
-      <p class="meta" style="margin:0 0 14px">출발 공항처럼 여행 동선에 넣고 싶지 않은 곳을 뺍니다. 그 자리 사진은 이 여행의 장소와 동선 계산에서 빠지고, 단축어를 다시 실행해도 빠진 채로 있어요. 사진 기록은 지우지 않아서 '뺀 장소 되돌리기'로 되돌릴 수 있어요. 남은 장소 이름과 요약은 AI가 다시 정리해요.</p>
-      <div class="btns"><button class="btn" id="mCancel">취소</button><button class="btn pri" id="mGo" style="background:#e5484d;border-color:#e5484d">빼기</button></div>`);
-    $('#mCancel').onclick = closeModal;
-    $('#mGo').onclick = e => run(e.currentTarget, 'excludePlace', { place_id: p.place_id }, () => toast('지도에서 뺐어요'));
-  });
-}
-function confirmRestore(t) {
-  needEdit(() => {
-    const zs = zonesOf(t);
-    modal(`<h3>${ic('i-undo')}뺀 장소를 되돌릴까요?</h3>
-      <p class="meta" style="margin:0 0 14px">${esc(zs.map(z => z.name).join(', '))} ${zs.length}곳이 다시 이 여행의 장소와 동선에 들어가요.</p>
-      <div class="btns"><button class="btn" id="mCancel">취소</button><button class="btn pri" id="mGo">되돌리기</button></div>`);
-    $('#mCancel').onclick = closeModal;
-    $('#mGo').onclick = e => run(e.currentTarget, 'restoreExcluded', { trip_id: t.trip_id }, () => toast('뺀 장소를 되돌렸어요'));
   });
 }
 function editPlace(t, p) {
@@ -694,10 +821,10 @@ function editPlace(t, p) {
     $('#mSave').onclick = e => run(e.currentTarget, 'updatePlace', { place_id: p.place_id, name: $('#fName').value, kind }, () => toast('장소 이름을 고쳤어요'));
   });
 }
-
+ 
 /* ---------- 설정 탭 ---------- */
 function renderSettings() {
-  const app = Object.assign({}, DEF_APP, (S.data && S.data.app) || safeJSON(LS.get('ftm_app')));
+  const app = S.data && S.data.app ? appOf(S.data.app) : Object.assign({}, DEF_APP, safeJSON(LS.get(LS_APP)));
   S.draft = S.draft || Object.assign({}, app);
   const d = S.draft;
   $('#setBody').innerHTML = `
@@ -714,14 +841,17 @@ function renderSettings() {
       <button class="btn pri" id="sSave" style="width:100%">저장</button></div>
     <div class="card"><h3>${ic('i-phone')}홈 화면 아이콘 바꾸기</h3>
       <p class="d">홈 화면 아이콘과 이름은 '홈 화면에 추가'할 때 한 번 정해져요. 저장한 뒤 아래처럼 다시 추가하세요.</p>
-      <ol class="steps"><li>위에서 아이콘을 고르고 저장</li><li>홈 화면의 기존 여행지도 아이콘을 길게 눌러 삭제</li><li>Safari에서 가족 링크 열기</li><li>공유 버튼 › 홈 화면에 추가 › 추가</li></ol></div>
+      <ol class="steps"><li>위에서 아이콘을 고르고 저장</li><li>홈 화면의 기존 여행지도 아이콘을 길게 눌러 삭제</li><li>Safari에서 ${WORLD ? '국외판 주소(가족 링크의 # 앞에 ?m=world를 붙인 주소)' : '가족 링크'} 열기</li><li>공유 버튼 › 홈 화면에 추가 › 추가</li></ol></div>
     <div class="card"><h3>${ic('i-key')}편집 키</h3><p class="d">여행 수정·삭제와 장소 이름 고치기에 쓰여요. 시트 '가족' 탭의 내 token, 이 기기에만 저장돼요.</p>
       <div class="kv"><span>상태</span><span class="${S.edit ? 'ok' : 'no'}">${S.edit ? esc((S.editName || '가족') + ' 님으로 등록됨') : '없음 (보기만 가능)'}</span></div>
       <label class="fld" style="margin-top:10px"><span>내 token</span><input id="sKey" autocomplete="off" placeholder="${S.edit ? '바꾸려면 새로 입력' : '가족 탭의 token'}"></label>
       <div class="btns" style="margin:0"><button class="btn" id="sKeyDel" ${S.edit ? '' : 'disabled'}>지우기</button><button class="btn pri" id="sKeySave">등록</button></div></div>
+    <div class="card"><h3>${ic('i-map')}${WORLD ? '국내판' : '국외판'} 열기</h3>
+      <p class="d">${WORLD ? '국내 여행은 카카오맵의 국내판에서 봐요.' : '해외여행은 세계 지도와 나라 목록이 있는 국외판에서 봐요.'} 홈 화면에 따로 추가하면 앱 두 개처럼 쓸 수 있어요.</p>
+      <a class="btn pri" style="width:100%" href="${esc(otherUrl())}">${ic('i-map')}${WORLD ? '국내판' : '국외판'}으로 가기</a></div>
     <div class="card"><h3>${ic('i-link')}연결 정보</h3>
-      <div class="kv"><span>여행 데이터</span><span>${S.data ? `${S.data.trips.length}개 여행 · ${S.data.places.length}개 장소` : '–'}</span></div>
-      <div class="kv"><span>카카오 지도</span><span class="${S.map ? 'ok' : 'no'}">${S.map ? '연결됨' : '연결 안 됨'}</span></div>
+      <div class="kv"><span>여행 데이터</span><span>${S.data ? `${S.data.trips.length}개 여행 · ${S.data.places.length}개 장소${WORLD ? ` · ${visited().size}개국` : ''}` : '–'}</span></div>
+      <div class="kv"><span>${M.name}</span><span class="${S.map ? 'ok' : 'no'}">${S.map ? '연결됨' : '연결 안 됨'}</span></div>
       <div class="kv"><span>버전</span><span>${VERSION}</span></div>
       <button class="btn dim" id="sOut" style="width:100%;margin-top:10px">이 기기에서 연결 끊기</button></div>`;
   updatePreview();
@@ -732,11 +862,17 @@ function renderSettings() {
   $('#sFile').onchange = e => { const f = e.target.files[0]; if (f) imageToIcon(f).then(u => { if (u) { d.app_icon_img = u; renderSettingsKeep(); } }); };
   $('#sNoImg').onclick = () => { d.app_icon_img = ''; renderSettingsKeep(); };
   $('#sSave').onclick = e => { const btn = e.currentTarget; needEdit(() => run(document.body.contains(btn) ? btn : $('#sSave'), 'updateSettings', {
-    app_title: d.app_title, app_subtitle: d.app_subtitle, app_icon: d.app_icon, app_color: d.app_color, app_icon_img: d.app_icon_img
+    mode: WORLD ? 'world' : 'kr', app_title: d.app_title, app_subtitle: d.app_subtitle, app_icon: d.app_icon, app_color: d.app_color, app_icon_img: d.app_icon_img
   }, () => { S.draft = null; toast('저장했어요. 홈 화면 아이콘은 다시 추가해야 바뀌어요.'); })); };
   $('#sKeySave').onclick = () => saveEditKey($('#sKey').value);
   $('#sKeyDel').onclick = () => { S.edit = ''; S.editName = ''; LS.set('ftm_edit', ''); LS.set('ftm_edit_name', ''); renderSettings(); toast('편집 키를 지웠어요'); };
-  $('#sOut').onclick = () => { ['ftm_token', 'ftm_edit', 'ftm_edit_name', 'ftm_app'].forEach(k => LS.set(k, '')); location.hash = ''; location.reload(); };
+  $('#sOut').onclick = () => { ['ftm_token', 'ftm_edit', 'ftm_edit_name', 'ftm_app', 'ftm_app_w'].forEach(k => LS.set(k, '')); location.hash = ''; location.reload(); };
+}
+function otherUrl() {                                       // 같은 주소에서 ?m=world만 붙이거나 뗌. 토큰도 함께 넘김
+  const u = new URL(location.href);
+  if (WORLD) u.searchParams.delete('m'); else u.searchParams.set('m', 'world');
+  u.hash = S.token ? 't=' + encodeURIComponent(S.token) : '';
+  return u.toString();
 }
 function renderSettingsKeep() { const y = $('#v-set').scrollTop; renderSettings(); $('#v-set').scrollTop = y; }
 function updatePreview() {
@@ -765,32 +901,33 @@ function imageToIcon(file) {                               // 가운데를 정�
     r.readAsDataURL(file);
   });
 }
-
+ 
 /* ---------- 탭·기타 ---------- */
 function setTab(name) {
   S.tab = name;
   ['map', 'list', 'set', 'connect'].forEach(v => $('#v-' + v).classList.toggle('on', v === name));
   $('#tabs').style.display = name === 'connect' ? 'none' : '';
   $('#tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-  if (name === 'map' && S.map) setTimeout(() => S.map.relayout(), 0);
+  if (name === 'map' && S.map) setTimeout(() => M.relayout(), 0);
   if (name === 'set') { S.draft = null; renderSettings(); }
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
 $('#btnReload').onclick = () => S.token && load(true);
-$('#fabAll').onclick = () => { closeSheet(); renderPins(true); };
+$('#fabAll').onclick = () => { closeSheet(); if (WORLD && S.country) { S.country = ''; renderYears(); M.countries(); } renderPins(true); };
 $('#grab').onclick = () => { S.sheetMin = !S.sheetMin; $('#sheet').classList.toggle('min', S.sheetMin); };
 $('#cnBtn').onclick = () => {
   const { t, k } = readLink($('#cnIn').value);
   if (!t) return toast('링크나 토큰을 넣어 주세요');
   LS.set('ftm_token', t); if (k) LS.set('ftm_edit', k);
   S.token = t; S.edit = LS.get('ftm_edit');
-  setTab('map'); loadKakao(); load();
+  setTab('map'); M.load(); load();
 };
 let toastT;
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
-
+ 
 boot();
 }
 </script>
 </body>
 </html>
+ 
