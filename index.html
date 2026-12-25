@@ -62,6 +62,10 @@ main{position:relative;overflow:hidden}
 .chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .chip .fl{font-size:16px;margin-right:4px}
 .chip small{font-size:12px;opacity:.7;margin-left:4px}
+.daychips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px -2px 10px;padding:2px}
+.daychips::-webkit-scrollbar{display:none}
+.daychips .chip{box-shadow:none;min-height:40px}
+.stops .dayh{list-style:none;font-size:13px;font-weight:700;color:var(--soft);margin:10px 0 2px;padding:0;border:0;background:none;cursor:default}
 .fab{position:absolute;right:12px;z-index:3;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center}
 #fabAll{top:58px}
 .maperr{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;z-index:2;background:var(--tint)}
@@ -625,11 +629,26 @@ function albumBtn(t, label) {
     ? `<a class="btn pri" href="${esc(t.album_url)}" target="_blank" rel="noopener">${ic('i-photo')}${label}</a>`
     : `<button class="btn dim" data-act="edit">${ic('i-link')}앨범 링크 넣기</button>`;
 }
+// 일자별 동선(2026-12-25): 여행 날짜 칩(전체·1일차·2일차…). 고른 날의 장소·동선만 지도와 목록에 보임
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+function tripDays(t) {
+  const ds = [...new Set(placesOf(t).map(p => ymd(p.arrive)).filter(Boolean))].sort();
+  return ds.map((d, i) => ({ d, n: i + 1, label: `${i + 1}일차`, sub: `${d.slice(5).replace('-', '.')}(${WD[new Date(d + 'T12:00:00').getDay()]})` }));
+}
+function dayChips(t, days) {
+  if (days.length < 2) return '';
+  return `<div class="daychips" id="dayChips"><button class="chip${S.day ? '' : ' on'}" data-d="">전체<small>${days.length}일</small></button>` +
+    days.map(x => `<button class="chip${S.day === x.d ? ' on' : ''}" data-d="${x.d}">${x.label}<small>${x.sub}</small></button>`).join('') + '</div>';
+}
 function openTrip(t, doFit = true) {
   if (!S.map) { setTab('map'); return toast('지도를 불러오지 못해 목록에서만 볼 수 있어요'); }
   clearRoute();
+  if (!S.current || S.current.trip_id !== t.trip_id) S.day = '';   // 다른 여행을 열면 '전체'부터
   S.current = t;
-  const ps = placesOf(t), color = tripColor(t);
+  const days = tripDays(t);
+  if (S.day && !days.some(x => x.d === S.day)) S.day = '';
+  const allPs = placesOf(t), color = tripColor(t);
+  const ps = S.day ? allPs.filter(p => ymd(p.arrive) === S.day) : allPs;
   const path = ps.map(p => LL(p.lat, p.lng));
   if (path.length > 1) M.route(path, color);
   S.stops = ps.map(p => M.stop(p, color, () => openPlace(t, p)));
@@ -639,17 +658,23 @@ function openTrip(t, doFit = true) {
     <div class="sh-head"><div class="stamp" style="--c:${color}">${ic('k-' + k)}<em>${esc(ymd(t.start_date).slice(5).replace('-', '.'))}</em></div>
       <div><h2>${esc(t.title)}</h2><div class="meta"><span>${ic('i-cal')}${esc(rangeTxt(t))} · ${spanTxt(t)}</span></div></div>
       <button class="x" data-act="close" aria-label="닫기">${ic('i-x')}</button></div>
+    ${dayChips(t, days)}
     <div class="more">
-      <div class="meta" style="margin-bottom:6px">${memberChips(t)}${countryTxt(t)}<span>${ic('k-기타')}장소 ${ps.length}곳</span><span>${ic('i-photo')}사진 ${photosOf(t)}장</span></div>
+      <div class="meta" style="margin-bottom:6px">${memberChips(t)}${countryTxt(t)}<span>${ic('k-기타')}장소 ${allPs.length}곳</span><span>${ic('i-photo')}사진 ${photosOf(t)}장</span></div>
       ${t.summary ? `<div class="sum"><b>${ic('i-spark')}AI 요약</b>${esc(t.summary)}</div>` : ''}
       <div class="btns">${albumBtn(t, '공유 앨범 열기')}<button class="btn" data-act="edit">${ic('i-pen')}수정</button></div>
-      ${ps.length ? `<ol class="stops">${ps.map(p => `<li data-pid="${esc(p.place_id)}"><span class="kind" style="--k:${KCOL[p.kind] || KCOL.기타}">${ic('k-' + (KINDS.includes(p.kind) ? p.kind : '기타'))}</span>
+      ${ps.length ? `<ol class="stops">${ps.map((p, i) => `${!S.day && days.length > 1 && (i === 0 || ymd(ps[i - 1].arrive) !== ymd(p.arrive)) ? (x => `<li class="dayh">${x.label} · ${x.sub}</li>`)(days.find(x => x.d === ymd(p.arrive))) : ''}<li data-pid="${esc(p.place_id)}"><span class="kind" style="--k:${KCOL[p.kind] || KCOL.기타}">${ic('k-' + (KINDS.includes(p.kind) ? p.kind : '기타'))}</span>
         <div><b>${esc(p.name)}</b><small>${esc(hm(p.arrive))} · 사진 ${esc(p.photos)}장 · ${esc(p.kind || '기타')}</small></div><span class="n">${esc(p.seq)}</span></li>`).join('')}</ol>`
         : `<div class="empty">${ic('i-phone')}<p>아직 장소가 없어요. 단축어 '여행지도 올리기'를 실행해 주세요.</p></div>`}
     </div>`);
   $('#sheetBody').querySelectorAll('[data-pid]').forEach(li => { li.onclick = () => openPlace(t, ps.find(p => p.place_id === li.dataset.pid)); });
   $('#sheetBody').querySelector('[data-act="close"]').onclick = closeSheet;
   $('#sheetBody').querySelectorAll('[data-act="edit"]').forEach(b => { b.onclick = () => editTrip(t); });
+  const dc = $('#dayChips');
+  if (dc) {
+    dc.onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; S.day = b.dataset.d; openTrip(t, true); };
+    const on = dc.querySelector('.on'); if (on && S.day) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }
   if (doFit) {
     const h = $('#sheet').offsetHeight;
     fit(path.length ? path : (hasPos(t) ? [LL(t.center_lat, t.center_lng)] : []), S.sheetMin ? 0 : h);
