@@ -24,7 +24,7 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
- 
+
 #app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .bar{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:var(--card);border-bottom:1px solid var(--line);z-index:5}
 .appicon{width:42px;height:42px;border-radius:12px;flex:none;object-fit:cover;box-shadow:0 2px 8px rgba(0,0,0,.15);background:var(--acc)}
@@ -33,7 +33,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .ttl small{font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iconbtn{margin-left:auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--tint);display:grid;place-items:center}
 .iconbtn.spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
- 
+
 main{position:relative;overflow:hidden}
 .view{position:absolute;inset:0;overflow:auto;display:none;-webkit-overflow-scrolling:touch}
 .view.on{display:block}
@@ -53,7 +53,7 @@ main{position:relative;overflow:hidden}
     <div class="ttl"><b id="hdTitle">우리가족 여행지도</b><small id="hdSub">함께 다녀온 곳을 한 장의 지도에</small></div>
     <button class="iconbtn" id="btnReload" aria-label="새로고침"><svg class="i"><use href="#i-refresh"/></svg></button>
   </header>
- 
+
   <main>
 <style>
 .chips{position:absolute;top:10px;left:10px;right:10px;z-index:3;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
@@ -116,7 +116,7 @@ main{position:relative;overflow:hidden}
       <button class="fab" id="fabAll" aria-label="전체 여행 보기"><svg class="i"><use href="#i-target"/></svg></button>
       <div class="sheet" id="sheet"><button class="grab" id="grab" aria-label="카드 접기"><i></i></button><div class="body" id="sheetBody"></div></div>
     </section>
- 
+
 <style>
 .hero{position:relative;height:168px;overflow:hidden}
 .hero svg{position:absolute;inset:0;width:100%;height:100%}
@@ -162,7 +162,7 @@ main{position:relative;overflow:hidden}
         <div id="list"></div>
       </div>
     </section>
- 
+
 <style>
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .card h3{margin:0 0 4px;font-size:16.5px;display:flex;align-items:center;gap:8px}
@@ -195,7 +195,7 @@ main{position:relative;overflow:hidden}
 .ok{color:#16a37b}.no{color:#e5484d}
 </style>
     <section class="view" id="v-set"><div class="pad" id="setBody"></div></section>
- 
+
 <style>
 .connect{max-width:420px;margin:0 auto;padding:36px 20px;text-align:center}
 .connect h2{margin:14px 0 6px;font-size:22px}
@@ -209,14 +209,14 @@ main{position:relative;overflow:hidden}
       <button class="btn pri" id="cnBtn" style="width:100%">연결</button>
     </div></section>
   </main>
- 
+
   <nav class="tabs" id="tabs">
     <button data-tab="map" class="on"><svg class="i"><use href="#i-map"/></svg>지도</button>
     <button data-tab="list"><svg class="i"><use href="#i-bag"/></svg>여행</button>
     <button data-tab="set"><svg class="i"><use href="#i-sliders"/></svg>설정</button>
   </nav>
 </div>
- 
+
 <style>
 .modal{position:fixed;inset:0;z-index:20;background:rgba(10,12,16,.45);display:none;align-items:flex-end;justify-content:center}
 .modal.on{display:flex}
@@ -230,7 +230,7 @@ main{position:relative;overflow:hidden}
 </style>
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 <div class="toast" id="toast"></div>
- 
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z M9 4v13.5 M15 6.5V20"/></symbol>
   <symbol id="i-bag" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="13" rx="2.5"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7 M8 7v13 M16 7v13"/></symbol>
@@ -260,7 +260,7 @@ main{position:relative;overflow:hidden}
   <symbol id="k-쇼핑" viewBox="0 0 24 24"><path d="M5 8h14l-1.1 12H6.1z M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
   <symbol id="k-기타" viewBox="0 0 24 24"><path d="M12 21.5s6.5-5.8 6.5-11a6.5 6.5 0 0 0-13 0c0 5.2 6.5 11 6.5 11z"/><circle cx="12" cy="10.5" r="2.4"/></symbol>
 </svg>
- 
+
 <script>
 {
 /* ① 여기 두 값만 바꾸면 됩니다 */
@@ -274,7 +274,7 @@ const VERSION = '3.0 (2026-12-25)';
 const WORLD = new URLSearchParams(location.search).get('m') === 'world';
 const PRE = WORLD ? 'w_' : '';                                   // 앱 이름·아이콘 설정 키(국외판은 w_)
 const LS_APP = WORLD ? 'ftm_app_w' : 'ftm_app';
- 
+
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = (id, cls = 'i') => `<svg class="${cls}"><use href="#${id}"/></svg>`;
@@ -292,7 +292,7 @@ const DEF_APP = WORLD
 const APP_KEYS = ['app_title', 'app_subtitle', 'app_icon', 'app_color', 'app_icon_img'];
 const appOf = a => Object.fromEntries(APP_KEYS.map(k => [k, a && (PRE + k) in a ? String(a[PRE + k]) : DEF_APP[k]]));
 const flag = c => /^[A-Z]{2}$/.test(c || '') ? String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt(0))) : '';
- 
+
 /* 홈 화면 아이콘 모양 6가지 (24칸 격자, 흰색) — C는 배경색으로 바뀜 */
 const GLYPH = {
   pin: '<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="#fff"/><circle cx="12" cy="10" r="2.8" fill="C"/>',
@@ -315,10 +315,10 @@ function pngFromSvg(svg) {                                 // 홈 화면 아이�
     img.src = svgUrl(svg);
   });
 }
- 
+
 const S = { token: '', edit: '', editName: '', data: null, year: '', q: '', tab: 'map', map: null, clu: null, geo: null,
   route: null, stops: [], current: null, draft: null, sheetMin: false, country: '', pins: [] };
- 
+
 /* ---------- 연결 정보 ---------- */
 function readLink(text) {
   const h = String(text || '').includes('#') ? String(text).split('#')[1] : '';
@@ -338,7 +338,7 @@ function boot() {
   load();
 }
 const safeJSON = s => { try { return JSON.parse(s) || {}; } catch (e) { return {}; } };
- 
+
 /* ---------- 서버 ---------- */
 async function apiGet(params) {
   const u = new URL(CONFIG.API);
@@ -375,7 +375,7 @@ async function load(keepView) {
     toast('서버에 연결하지 못했습니다. 웹 앱 주소와 배포를 확인하세요.');
   } finally { $('#btnReload').classList.remove('spin'); }
 }
- 
+
 /* ---------- 계산 도우미 ---------- */
 const ymd = s => String(s || '').slice(0, 10);
 const dot = s => ymd(s).replace(/-/g, '.');
@@ -411,7 +411,7 @@ function memberChips(t) {
     return `<span class="who" style="--m:${esc(m && /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#9aa3ae')}"><i></i>${esc(n)}</span>`;
   }).join(' ');
 }
- 
+
 /* ---------- 앱 모양(제목·아이콘) ---------- */
 async function applyApp(app) {
   const color = /^#[0-9a-f]{6}$/i.test(app.app_color) ? app.app_color : DEF_APP.app_color;
@@ -426,7 +426,7 @@ async function applyApp(app) {
   const png = app.app_icon_img || await pngFromSvg(svg);
   if (png) document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(l => { l.href = png; });
 }
- 
+
 /* ---------- 지도: 국내판은 카카오맵, 국외판은 Google 지도. 아래 M이 둘의 차이를 감춤 ---------- */
 function mapError(msg) {
   if (S.map) return;
@@ -434,7 +434,7 @@ function mapError(msg) {
   $('#mapErr').classList.add('on');
 }
 const pinSvg = (color, glyph) => `<svg xmlns="http://www.w3.org/2000/svg" width="38" height="46" viewBox="0 0 38 46"><path d="M19 45S36 29.5 36 18A17 17 0 1 0 2 18c0 11.5 17 27 17 27z" fill="${color}" stroke="#fff" stroke-width="2.5"/>${glyph ? `<text x="19" y="24" text-anchor="middle" font-size="15">${glyph}</text>` : '<circle cx="19" cy="18" r="6" fill="#fff"/>'}</svg>`;
- 
+
 const KAKAO = {
   load() {
     if (!CONFIG.KAKAO_KEY || CONFIG.KAKAO_KEY === 'JAVASCRIPT_KEY') return mapError('index.html 맨 아래 CONFIG에 카카오 JavaScript 키를 넣어 주세요.');
@@ -492,7 +492,7 @@ const KAKAO = {
   },
   name: '카카오 지도'
 };
- 
+
 const GOOGLE = {
   load() {
     if (!CONFIG.GOOGLE_KEY || CONFIG.GOOGLE_KEY === 'GOOGLE_BROWSER_KEY') return mapError('index.html 맨 아래 CONFIG에 Google Maps 브라우저 키를 넣어 주세요.');
@@ -588,7 +588,7 @@ function clearRoute() {
   S.stops.forEach(o => o.setMap(null));
   S.route = null; S.stops = [];
 }
- 
+
 /* ---------- 국외판: 나라 목록 ---------- */
 const tripCountries = t => [...new Set(placesOf(t).map(p => p.country).filter(c => c && c !== 'KR'))];
 const countryPlaces = c => (S.data ? S.data.places : []).filter(p => p.country === c);
@@ -608,7 +608,7 @@ function selectCountry(c) {
   S.country = S.country === c ? '' : c;
   closeSheet(); renderYears(); M.countries(); renderPins(true);
 }
- 
+
 /* ---------- 지도 위 카드 ---------- */
 function openSheet(html) {
   $('#sheetBody').innerHTML = html;
@@ -668,16 +668,18 @@ function openPlace(t, p) {
         <span>${ic('i-photo')}사진 ${esc(p.photos)}장</span>
         <span id="addr">${ic('k-기타')}${WORLD ? '' : '주소 확인 중…'}</span></div>
       <div class="btns">${albumBtn(t, '이 날 사진 보기')}<button class="btn" data-act="rename">${ic('i-pen')}이름 고치기</button></div>
+      <button class="btn danger" data-act="hide" style="width:100%;margin-bottom:8px">${ic('i-trash')}이 장소 빼기</button>
       <button class="btn dim" data-act="back" style="width:100%">${ic('i-back')}${esc(t.title)}(으)로 돌아가기</button>
     </div>`);
   $('#sheetBody').querySelector('[data-act="close"]').onclick = closeSheet;
   $('#sheetBody').querySelector('[data-act="back"]').onclick = () => openTrip(t, false);
   $('#sheetBody').querySelector('[data-act="rename"]').onclick = () => editPlace(t, p);
+  $('#sheetBody').querySelector('[data-act="hide"]').onclick = () => hidePlace(t, p);
   const eb = $('#sheetBody').querySelector('[data-act="edit"]'); if (eb) eb.onclick = () => editTrip(t);
   if (S.map) M.panTo(LL(p.lat, p.lng));
   M.address(p, $('#addr'));
 }
- 
+
 /* ---------- 연도 칩·여행 목록 ---------- */
 function renderYears() {
   const ys = [...new Set((S.data ? S.data.trips : []).map(t => ymd(t.start_date).slice(0, 4)).filter(Boolean))].sort().reverse();
@@ -738,7 +740,7 @@ $('#list').addEventListener('click', e => {
   setTimeout(() => openTrip(t), 60);
 });
 $('#q').addEventListener('input', e => { S.q = e.target.value; renderList(); renderPins(false); });
- 
+
 /* ---------- 편집 (가족 토큰 필요) ---------- */
 function modal(html) { $('#modalBox').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal() { $('#modal').classList.remove('on'); }
@@ -782,15 +784,18 @@ function editTrip(t) {
       <div class="two"><label class="fld"><span>구분</span><select id="fRegion">${[['', '자동'], ['국내', '국내'], ['국외', '국외']].map(([v, l]) => `<option value="${v}"${String(t.region || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
         <label class="fld"><span>현지 시간대</span><select id="fTz"><option value="">자동</option>${tzOptions(t.timezone)}</select></label></div>
       <p class="meta" style="margin:-4px 0 4px">구분과 시간대는 첫 업로드 때 사진 위치로 자동으로 정해져요. 틀렸을 때만 바꾸면 장소를 다시 묶어요.</p>
+      ${hiddenOf(t) ? `<button class="btn dim" id="mRestore" style="width:100%;margin-top:8px">${ic('i-refresh')}뺀 장소 되살리기 (사진 ${hiddenOf(t)}장)</button>` : ''}
       <div class="btns"><button class="btn danger" id="mDel" style="flex:0 0 auto">${ic('i-trash')}삭제</button><button class="btn" id="mCancel">취소</button><button class="btn pri" id="mSave">저장</button></div>`);
     $('#mCancel').onclick = closeModal;
     $('#mDel').onclick = () => confirmDelete(t);
+    if ($('#mRestore')) $('#mRestore').onclick = e => run(e.currentTarget, 'restorePlaces', { trip_id: t.trip_id }, r => toast(`뺀 사진 ${r.restored}장을 되살려 다시 묶었어요`));
     $('#mSave').onclick = e => { const reg = $('#fRegion').value; return run(e.currentTarget, 'updateTrip', {
       trip_id: t.trip_id, title: $('#fTitle').value, start_date: $('#fStart').value, end_date: $('#fEnd').value,
       members: $('#fMem').value, album_url: $('#fUrl').value, region: $('#fRegion').value, timezone: $('#fTz').value },
       r => toast(reg && (reg === '국외') !== WORLD ? `${reg}판으로 옮겼어요. ${reg}판에서 볼 수 있어요.` : r.rebuilt ? '여행을 수정하고 장소를 다시 묶었어요' : '여행을 수정했어요')); };
   });
 }
+const hiddenOf = t => Number(((S.data && S.data.hidden) || {})[t.trip_id]) || 0;
 function tzOptions(cur) {
   const list = (S.data && S.data.tz_list) || [];
   const has = list.some(([v]) => v === cur);
@@ -807,6 +812,16 @@ function confirmDelete(t) {
     $('#mGo').onclick = e => run(e.currentTarget, 'deleteTrip', { trip_id: t.trip_id }, () => { closeSheet(); toast('여행을 지웠어요'); });
   });
 }
+function hidePlace(t, p) {                                  // 비행기 안·이동 중 사진처럼 동선에 필요 없는 장소를 뺌
+  needEdit(() => {
+    modal(`<h3>${ic('i-trash')}이 장소를 뺄까요?</h3>
+      <p style="margin:0 0 6px"><b>${esc(p.name)}</b> · ${esc(hm(p.arrive))} · 사진 ${esc(p.photos)}장</p>
+      <p class="meta" style="margin:0 0 14px">지도 동선과 장소 목록에서 빠지고, 단축어로 다시 올려도 계속 빠져요. iPhone 사진은 그대로예요. 여행 수정의 '뺀 장소 되살리기'로 되돌릴 수 있어요.</p>
+      <div class="btns"><button class="btn" id="mCancel">취소</button><button class="btn pri" id="mGo" style="background:#e5484d;border-color:#e5484d">빼기</button></div>`);
+    $('#mCancel').onclick = closeModal;
+    $('#mGo').onclick = e => run(e.currentTarget, 'hidePlace', { place_id: p.place_id }, () => toast('장소를 뺐어요'));
+  });
+}
 function editPlace(t, p) {
   needEdit(() => {
     let kind = KINDS.includes(p.kind) ? p.kind : '기타';
@@ -821,7 +836,7 @@ function editPlace(t, p) {
     $('#mSave').onclick = e => run(e.currentTarget, 'updatePlace', { place_id: p.place_id, name: $('#fName').value, kind }, () => toast('장소 이름을 고쳤어요'));
   });
 }
- 
+
 /* ---------- 설정 탭 ---------- */
 function renderSettings() {
   const app = S.data && S.data.app ? appOf(S.data.app) : Object.assign({}, DEF_APP, safeJSON(LS.get(LS_APP)));
@@ -901,7 +916,7 @@ function imageToIcon(file) {                               // 가운데를 정�
     r.readAsDataURL(file);
   });
 }
- 
+
 /* ---------- 탭·기타 ---------- */
 function setTab(name) {
   S.tab = name;
@@ -924,10 +939,9 @@ $('#cnBtn').onclick = () => {
 };
 let toastT;
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
- 
+
 boot();
 }
 </script>
 </body>
 </html>
- 
