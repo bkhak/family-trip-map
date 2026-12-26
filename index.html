@@ -121,6 +121,28 @@ main{position:relative;overflow:hidden}
 .pin .g{position:absolute;left:9px;top:8px;width:20px;height:20px;color:#fff}
 .pin .g svg{position:static;width:20px;height:20px;stroke:#fff;stroke-width:2}
 .pin.sel{transform:scale(1.18) translateY(-2px)}
+.stop2{--s:30px;position:relative;width:var(--s);height:var(--s);border-radius:50%;border:2.5px solid #fff;background:var(--c);color:#fff;padding:0;cursor:pointer;
+  box-shadow:0 0 0 2px var(--c),0 3px 8px rgba(0,0,0,.35);font:800 12.5px/1 sans-serif;display:grid;place-items:center;overflow:visible}
+.stop2 span{font-size:calc(var(--s) * .4)}
+.stop2.ph img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.stop2.ph b{position:absolute;right:-7px;bottom:-5px;min-width:20px;height:20px;border-radius:10px;background:var(--c);border:2px solid #fff;font-size:11px;line-height:16px;padding:0 4px;box-sizing:border-box}
+.leg{width:18px;height:18px;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center;transform:rotate(var(--r));box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none}
+.leg svg{width:12px;height:12px}
+.leg.fly{width:26px;height:26px;background:var(--c);color:#fff;transform:rotate(calc(var(--r) + 90deg))}
+.leg.fly svg{width:17px;height:17px}
+.gov{position:absolute;transform:translate(-50%,-50%)}
+.picklist{display:grid;gap:8px;margin-top:6px}
+.picklist .btn{justify-content:flex-start;gap:10px;height:auto;min-height:46px;padding:8px 12px;text-align:left}
+.picklist .btn i{flex:none;width:12px;height:12px;border-radius:6px}
+.picklist .btn small{margin-left:auto;color:var(--soft);font-weight:600}
+.clu{width:44px;height:44px;border-radius:22px;border:3px solid #fff;background:var(--acc);color:#fff;font:800 15px/1 sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.3);cursor:pointer}
+#legend{position:absolute;left:10px;top:70px;z-index:6;display:none;gap:4px 10px;flex-wrap:wrap;max-width:calc(100% - 80px);background:rgba(255,255,255,.92);border-radius:10px;padding:6px 10px;font-size:11.5px;font-weight:700;color:#3b4250;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#legend.on{display:flex}
+#legend span{display:inline-flex;align-items:center;gap:5px}
+#legend i{display:inline-block;width:22px;height:0;border-top:3px solid #3b4250}
+#legend .lg-dot i{border-top-style:dotted}
+#legend .lg-night i{border-top-style:dashed;opacity:.7}
+#legend .lg-fly i{border-top:3px dashed #3b4250;width:18px;border-radius:8px}
 .stop{min-width:26px;height:26px;border-radius:13px;border:2.5px solid #fff;background:var(--c);color:#fff;font:800 12.5px/21px sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer;padding:0 4px}
 .sheet{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;background:var(--card);border-radius:20px;box-shadow:var(--shadow);max-height:56%;display:none;flex-direction:column;overflow:hidden}
 .sheet.on{display:flex}
@@ -169,6 +191,7 @@ main{position:relative;overflow:hidden}
         <svg viewBox="0 0 120 90" width="150" aria-hidden="true"><rect x="10" y="14" width="100" height="62" rx="10" style="fill:var(--card);stroke:var(--line)"/><path d="M10 52 40 34l22 16 18-10 30 20" style="fill:none;stroke:var(--far);stroke-width:4"/><circle cx="84" cy="32" r="8" style="fill:var(--acc)"/></svg>
         <h3>지도를 불러오지 못했어요</h3><p id="mapErrMsg">지도 키와 도메인 등록을 확인하세요. 여행 탭은 그대로 쓸 수 있어요.</p></div></div>
       <div class="chips" id="yearsMap"></div>
+      <div id="legend" aria-label="선 모양 안내"></div>
       <button class="fab" id="fabAll" aria-label="전체 여행 보기"><svg class="i"><use href="#i-target"/></svg></button>
       <div class="sheet" id="sheet"><button class="grab" id="grab" aria-label="카드 접기"><i></i></button><div class="body" id="sheetBody"></div></div>
     </section>
@@ -568,6 +591,7 @@ function mapError(msg) {
   if (msg) $('#mapErrMsg').textContent = msg;
   $('#mapErr').classList.add('on');
 }
+const legendOn = () => !!($('#legend') && $('#legend').classList.contains('on'));
 const pinSvg = (color, glyph) => `<svg xmlns="http://www.w3.org/2000/svg" width="38" height="46" viewBox="0 0 38 46"><path d="M19 45S36 29.5 36 18A17 17 0 1 0 2 18c0 11.5 17 27 17 27z" fill="${color}" stroke="#fff" stroke-width="2.5"/>${glyph ? `<text x="19" y="24" text-anchor="middle" font-size="15">${glyph}</text>` : '<circle cx="19" cy="18" r="6" fill="#fff"/>'}</svg>`;
 
 const KAKAO = {
@@ -583,7 +607,8 @@ const KAKAO = {
   init() {
     $('#mapErr').classList.remove('on');
     S.map = new kakao.maps.Map($('#map'), { center: new kakao.maps.LatLng(36.3, 127.8), level: 13 });
-    S.clu = new kakao.maps.MarkerClusterer({ map: S.map, averageCenter: true, minLevel: 10, styles: [{
+    S.clu = new kakao.maps.MarkerClusterer({ map: S.map, averageCenter: true, minLevel: 8, gridSize: 56,   // 겹친 여행 핀 묶기(시·도 크기부터)
+      styles: [{
       width: '44px', height: '44px', background: getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#ff4a1c',
       color: '#fff', textAlign: 'center', lineHeight: '38px', borderRadius: '22px', border: '3px solid #fff', fontWeight: '800', boxShadow: '0 3px 8px rgba(0,0,0,.3)' }] });
     S.geo = new kakao.maps.services.Geocoder();
@@ -597,22 +622,21 @@ const KAKAO = {
     if (points.length === 1) { S.map.setLevel(7); S.map.setCenter(points[0]); if (bottomPad) S.map.panBy(0, bottomPad / 2); return; }
     const b = new kakao.maps.LatLngBounds();
     points.forEach(p => b.extend(p));
-    S.map.setBounds(b, 90, 50, (bottomPad || 0) + 50, 50);
+    S.map.setBounds(b, legendOn() ? 130 : 90, 50, (bottomPad || 0) + 50, 50);   // 선 모양 안내가 있으면 위를 더 띄움
   },
   pins(list) {
     S.clu.clear();
     S.clu.addMarkers(list.map(t => new kakao.maps.CustomOverlay({
       position: this.ll(t.center_lat, t.center_lng), content: pinEl(t, S.current && S.current.trip_id === t.trip_id), yAnchor: 1, clickable: true })));
   },
-  route(path, color) {
-    S.route = new kakao.maps.Polyline({ path, strokeWeight: 5, strokeColor: color, strokeOpacity: .85, strokeStyle: 'solid' });
-    S.route.setMap(S.map);
+  seg(path, st) {                                          // 동선 한 구간(st: color, weight, opacity, dash)
+    const o = new kakao.maps.Polyline({ path, strokeWeight: st.weight, strokeColor: st.color, strokeOpacity: st.opacity,
+      strokeStyle: { dot: 'shortdot', dash: 'shortdash', night: 'dash' }[st.dash] || 'solid', zIndex: st.z || 1 });
+    o.setMap(S.map);
+    return o;
   },
-  stop(p, color, onClick) {
-    const el = document.createElement('div');
-    el.className = 'stop'; el.style.setProperty('--c', color); el.textContent = p.seq;
-    el.onclick = ev => { ev.stopPropagation(); onClick(); };
-    const o = new kakao.maps.CustomOverlay({ position: this.ll(p.lat, p.lng), content: el, clickable: true, zIndex: 3 });
+  ov(pos, el, z) {                                         // 지도 위 HTML(장소 핀·화살표), 가운데 기준
+    const o = new kakao.maps.CustomOverlay({ position: pos, content: el, clickable: true, zIndex: z || 3 });
     o.setMap(S.map);
     return o;
   },
@@ -678,27 +702,53 @@ const GOOGLE = {
     if (points.length === 1) { S.map.setCenter(points[0]); S.map.setZoom(13); if (bottomPad) S.map.panBy(0, bottomPad / 2); return; }
     const b = new google.maps.LatLngBounds();
     points.forEach(p => b.extend(p));
-    S.map.fitBounds(b, { top: 100, left: 40, right: 40, bottom: (bottomPad || 0) + 40 });
+    S.map.fitBounds(b, { top: legendOn() ? 140 : 100, left: 40, right: 40, bottom: (bottomPad || 0) + 40 });
   },
   pins(list) {
+    S.pinList = list;
+    if (!S.pinZoomL) S.pinZoomL = S.map.addListener('zoom_changed', () => { clearTimeout(S.pinZoomT); S.pinZoomT = setTimeout(() => this.pins(S.pinList || []), 120); });
     S.pins.forEach(m => m.setMap(null));
-    S.pins = list.map(t => {
+    // 겹친 핀 묶기: 지금 확대 단계에서 화면상 48px 안에 모이는 여행은 숫자 묶음 하나로(누르면 확대). 고른 여행은 묶지 않음
+    const z = S.map.getZoom ? S.map.getZoom() || 2 : 2, px = t => mercPx(t.center_lat, t.center_lng, z), groups = [];
+    list.forEach(t => {
+      const q = px(t), sel = S.current && S.current.trip_id === t.trip_id;
+      const g = !sel && z < 11 && groups.find(g => !g.sel && Math.hypot(g.x - q.x, g.y - q.y) < 48);   // 도시 안까지 확대하면 묶지 않음
+      if (g) { g.ts.push(t); g.x = (g.x * (g.ts.length - 1) + q.x) / g.ts.length; g.y = (g.y * (g.ts.length - 1) + q.y) / g.ts.length; }
+      else groups.push({ x: q.x, y: q.y, ts: [t], sel });
+    });
+    const clus = groups.filter(g => g.ts.length > 1);
+    list = groups.filter(g => g.ts.length === 1).map(g => g.ts[0]);
+    const cm = clus.map(g => {
+      const el = document.createElement('button'); el.className = 'clu'; el.textContent = g.ts.length;
+      el.setAttribute('aria-label', `여행 ${g.ts.length}개`);
+      el.onclick = ev => {
+        ev.stopPropagation();
+        const la = g.ts.map(t => Number(t.center_lat)), ln = g.ts.map(t => Number(t.center_lng));
+        if (Math.max(...la) - Math.min(...la) < .05 && Math.max(...ln) - Math.min(...ln) < .05) pickTrip(g.ts);   // 같은 도시 여행은 확대해도 겹침 → 목록에서 고름
+        else fit(g.ts.map(t => this.ll(t.center_lat, t.center_lng)));
+      };
+      const ll = g.ts.reduce((a, t) => [a[0] + Number(t.center_lat) / g.ts.length, a[1] + Number(t.center_lng) / g.ts.length], [0, 0]);
+      return this.ov(this.ll(ll[0], ll[1]), el, 4);
+    });
+    S.pins = cm.concat(list.map(t => {
       const sel = S.current && S.current.trip_id === t.trip_id, w = sel ? 44 : 36;
       const m = new google.maps.Marker({ position: this.ll(t.center_lat, t.center_lng), map: S.map, title: t.title, zIndex: sel ? 5 : 1,
         icon: { url: svgUrl(pinSvg(tripColor(t), flag(tripCountries(t)[0]))), scaledSize: new google.maps.Size(w, w * 46 / 38), anchor: new google.maps.Point(w / 2, w * 46 / 38) } });
       m.addListener('click', () => openTrip(t));
       return m;
-    });
+    }));
   },
-  route(path, color) {
-    S.route = new google.maps.Polyline({ path, geodesic: true, strokeColor: color, strokeOpacity: .85, strokeWeight: 4, map: S.map });
+  seg(path, st) {
+    const sym = (d, gap) => [{ icon: { path: d === 'dot' ? google.maps.SymbolPath.CIRCLE : 'M 0,-1 0,1', scale: d === 'dot' ? st.weight / 2.4 : st.weight,
+      strokeColor: st.color, strokeOpacity: st.opacity, fillColor: st.color, fillOpacity: st.opacity }, offset: '0', repeat: gap }];
+    const dashed = st.dash && st.dash !== 'solid';
+    return new google.maps.Polyline({ path, geodesic: false, strokeColor: st.color, strokeWeight: st.weight, zIndex: st.z || 1, map: S.map,
+      strokeOpacity: dashed ? 0 : st.opacity, icons: dashed ? sym(st.dash, st.dash === 'dot' ? '9px' : st.dash === 'dash' ? '12px' : '18px') : [] });
   },
-  stop(p, color, onClick) {
-    const m = new google.maps.Marker({ position: this.ll(p.lat, p.lng), map: S.map, zIndex: 3,
-      icon: { path: google.maps.SymbolPath.CIRCLE, scale: 12, fillColor: color, fillOpacity: 1, strokeColor: '#fff', strokeWeight: 2.5 },
-      label: { text: String(p.seq), color: '#fff', fontSize: '12px', fontWeight: '800' } });
-    m.addListener('click', onClick);
-    return m;
+  ov(pos, el, z) {
+    const o = new (htmlOv())(pos, el, z || 3);
+    o.setMap(S.map);
+    return o;
   },
   panTo(p) { S.map.panTo(p); },
   relayout() {},
@@ -726,6 +776,98 @@ const GOOGLE = {
 const M = WORLD ? GOOGLE : KAKAO;
 const LL = (lat, lng) => M.ll(lat, lng);
 const fit = (points, bottomPad) => M.fit(points, bottomPad);
+
+/* ---------- 동선 그리기(2026-12-26 시각화 개선) ----------
+   구간마다 이동 수단을 거리·속도로 짐작해 선 모양을 바꿈: 차·기차 = 실선, 걸어서 = 점선, 비행 = 곡선 짧은 점선 + 비행기 표시,
+   날이 바뀌는 구간 = 긴 점선. 가운데에 방향 화살표. 여러 날 여행은 날마다 다른 색. 장소 핀은 사진이 많을수록 크게, 대표 사진이 있으면 사진으로 */
+const DAYC = ['#ff4a1c', '#1f6fd6', '#12a150', '#a259d9', '#e0a100', '#0aa2b8', '#e0457b'];
+const mercY = lat => Math.log(Math.tan(Math.PI / 4 + Number(lat) * Math.PI / 360));
+const mercPx = (lat, lng, z) => { const w = 256 * Math.pow(2, z); return { x: (Number(lng) + 180) / 360 * w, y: (1 - mercY(lat) / Math.PI) / 2 * w }; };
+const kmOf = (a, b) => {
+  const R = 6371, r = x => Number(x) * Math.PI / 180, dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+};
+const tOf = s => new Date(String(s || '').replace(' ', 'T') + (String(s).length <= 16 ? ':00' : '')).getTime();
+function legMode(a, b) {                                     // 'walk' | 'car' | 'fly' (+ night: 날이 바뀜)
+  const d = kmOf(a, b), h = Math.max(1 / 60, (tOf(b.arrive) - tOf(a.leave || a.arrive)) / 3600000), v = d / h;
+  const mode = d >= 400 || (d >= 100 && v >= 180) || (d >= 60 && v >= 250) ? 'fly' : d <= 1.2 || (d <= 3 && v <= 6) ? 'walk' : 'car';
+  return { mode, night: ymd(a.arrive) !== ymd(b.arrive), d };
+}
+let HtmlOv = null;
+function htmlOv() {                                          // Google 지도용 HTML 표시(장소 사진 핀·화살표·묶음)
+  if (HtmlOv) return HtmlOv;
+  HtmlOv = class extends google.maps.OverlayView {
+    constructor(pos, el, z) { super(); this.pos = pos; this.el = el; this.z = z; }
+    onAdd() {
+      const w = document.createElement('div'); w.className = 'gov'; w.style.zIndex = this.z; w.appendChild(this.el); this.w = w;
+      if (google.maps.OverlayView.preventMapHitsAndGesturesFrom) google.maps.OverlayView.preventMapHitsAndGesturesFrom(w);
+      this.getPanes().overlayMouseTarget.appendChild(w);
+    }
+    draw() { const p = this.getProjection().fromLatLngToDivPixel(this.pos); if (p && this.w) { this.w.style.left = p.x + 'px'; this.w.style.top = p.y + 'px'; } }
+    onRemove() { if (this.w) this.w.remove(); this.w = null; }
+  };
+  return HtmlOv;
+}
+function arcPath(a, b) {                                     // 비행 구간: 메르카토르 평면에서 살짝 휜 곡선(가운데가 위로)
+  const ax = Number(a.lng), ay = mercY(a.lat), bx = Number(b.lng), by = mercY(b.lat);
+  const sx = Math.PI / 180, mx = (ax + bx) / 2, my = (ay + by) / 2, dx = (bx - ax) * sx, dy = by - ay, L = Math.hypot(dx, dy) || 1;
+  let nx = -dy / L, ny = dx / L; if (ny < 0) { nx = -nx; ny = -ny; }                 // 북쪽으로 휘게
+  const cx = mx + nx * L * .18 / sx, cy = my + ny * L * .18, out = [];
+  for (let i = 0; i <= 32; i++) {
+    const t = i / 32, x = (1 - t) ** 2 * ax + 2 * (1 - t) * t * cx + t * t * bx, y = (1 - t) ** 2 * ay + 2 * (1 - t) * t * cy + t * t * by;
+    out.push([Math.atan(Math.sinh(y)) * 180 / Math.PI, x]);
+  }
+  return out;
+}
+const screenAngle = (p, q) => Math.atan2(-(mercY(q[0]) - mercY(p[0])), (q[1] - p[1]) * Math.PI / 180) * 180 / Math.PI;
+function drawRoute(t, ps) {
+  const days = tripDays(t).map(x => x.d), multi = !S.day && days.length > 1, base = tripColor(t), objs = [], legend = new Set();
+  const colOf = p => multi ? DAYC[Math.max(0, days.indexOf(ymd(p.arrive))) % DAYC.length] : base;
+  for (let i = 1; i < ps.length; i++) {
+    const a = ps[i - 1], b = ps[i], g = legMode(a, b), col = colOf(b);
+    if (g.d < 0.03) continue;                                 // 거의 같은 자리면 선 없음
+    const pts = g.mode === 'fly' ? arcPath(a, b) : [[Number(a.lat), Number(a.lng)], [Number(b.lat), Number(b.lng)]];
+    const dash = g.mode === 'fly' ? 'dash' : g.night ? 'night' : g.mode === 'walk' ? 'dot' : 'solid';
+    legend.add(g.mode === 'fly' ? 'fly' : g.night ? 'night' : g.mode);
+    const path = pts.map(q => LL(q[0], q[1]));
+    objs.push(M.seg(path, { color: '#fff', weight: g.mode === 'car' && !g.night ? 9 : 7, opacity: .9, z: 1, dash }));   // 흰 테두리로 지도 위에서 잘 보이게
+    objs.push(M.seg(path, { color: col, weight: g.mode === 'car' && !g.night ? 5 : 4, opacity: g.night ? .75 : .95, z: 2, dash }));
+    const m = pts[Math.floor(pts.length / 2)], m0 = pts[Math.max(0, Math.floor(pts.length / 2) - 1)], m1 = pts[Math.min(pts.length - 1, Math.floor(pts.length / 2) + 1)];
+    const ang = pts.length > 2 ? screenAngle(m0, m1) : screenAngle(pts[0], pts[1]);
+    const el = document.createElement('div');
+    el.className = 'leg' + (g.mode === 'fly' ? ' fly' : ''); el.style.setProperty('--c', col); el.style.setProperty('--r', ang + 'deg');
+    el.innerHTML = g.mode === 'fly' ? '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>'
+      : '<svg viewBox="0 0 12 12"><path d="M3 2.2 8.6 6 3 9.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const mid = pts.length > 2 ? m : [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2];
+    objs.push(M.ov(LL(mid[0], mid[1]), el, 2));
+  }
+  return { objs, legend: [...legend] };
+}
+function stopEl(p, color, onClick) {
+  const n = Math.max(1, Number(p.photos) || 1), sz = Math.round(Math.min(54, 28 + 5 * Math.log2(n)));   // 사진 1장 28px … 310장 54px
+  const el = document.createElement('button');
+  el.className = 'stop2' + (p.photo ? ' ph' : ''); el.style.setProperty('--c', color); el.style.setProperty('--s', (p.photo ? Math.max(sz, 40) : sz) + 'px');
+  el.setAttribute('aria-label', `${p.seq}. ${p.name} · 사진 ${p.photos}장`);
+  el.innerHTML = p.photo
+    ? `<img src="${phUrl(p.photo, 160)}" alt="" loading="lazy" data-alt="${phUrl2(p.photo, 160)}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else this.remove()"><b>${esc(p.seq)}</b>`
+    : `<span>${esc(p.seq)}</span>`;
+  el.onclick = ev => { ev.stopPropagation(); onClick(); };
+  return el;
+}
+function pickTrip(ts) {                                      // 한 자리에 겹친 여행 고르기
+  openSheet(`<div class="sh-head"><div><h2>이곳의 여행 ${ts.length}개</h2><div class="meta"><span>하나를 고르세요</span></div></div>
+    <button class="x" data-act="close" aria-label="닫기">${ic('i-x')}</button></div>
+    <div class="picklist">${ts.map(t => `<button class="btn" data-pick="${esc(t.trip_id)}"><i style="background:${tripColor(t)}"></i>${esc(t.title)}<small>${esc(rangeTxt(t))}</small></button>`).join('')}</div>`);
+  $('#sheetBody').querySelector('[data-act="close"]').onclick = closeSheet;
+  $('#sheetBody').querySelectorAll('[data-pick]').forEach(b => { b.onclick = () => openTrip(ts.find(t => t.trip_id === b.dataset.pick)); });
+}
+function routeLegend(keys) {
+  const L = { car: ['차·기차', 'solid'], walk: ['걸어서', 'dot'], fly: ['비행', 'fly'], night: ['다음 날', 'night'] };
+  const el = $('#legend'); if (!el) return;
+  el.innerHTML = keys.length ? ['car', 'walk', 'fly', 'night'].filter(k => keys.includes(k)).map(k => `<span class="lg-${L[k][1]}"><i></i>${L[k][0]}</span>`).join('') : '';
+  el.classList.toggle('on', keys.length > 0);
+}
 function pinEl(t, sel) {
   const el = document.createElement('button');
   el.className = 'pin' + (sel ? ' sel' : '');
@@ -743,9 +885,10 @@ function renderPins(doFit) {
   fit(list.map(t => LL(t.center_lat, t.center_lng)));
 }
 function clearRoute() {
-  if (S.route) S.route.setMap(null);
+  (S.route || []).forEach(o => o.setMap(null));
   S.stops.forEach(o => o.setMap(null));
-  S.route = null; S.stops = [];
+  S.route = []; S.stops = [];
+  routeLegend([]);
 }
 
 /* ---------- 국외판: 나라 목록 ---------- */
@@ -995,8 +1138,9 @@ function openTrip(t, doFit = true) {
   const allPs = placesOf(t), color = tripColor(t);
   const ps = S.day ? allPs.filter(p => ymd(p.arrive) === S.day) : allPs;
   const path = ps.map(p => LL(p.lat, p.lng));
-  if (path.length > 1) M.route(path, color);
-  S.stops = ps.map(p => M.stop(p, color, () => openPlace(t, p)));
+  const dr = drawRoute(t, ps), dcols = tripDays(t).map(x => x.d), multi = !S.day && dcols.length > 1;
+  S.route = dr.objs; routeLegend(dr.legend);
+  S.stops = ps.map(p => M.ov(LL(p.lat, p.lng), stopEl(p, multi ? DAYC[Math.max(0, dcols.indexOf(ymd(p.arrive))) % DAYC.length] : color, () => openPlace(t, p)), 3));
   renderPins(false);
   const k = topKind(t);
   openSheet(`
