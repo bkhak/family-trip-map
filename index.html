@@ -320,6 +320,7 @@ main{position:relative;overflow:hidden}
 .al-map{position:absolute;left:0;top:0;width:680px;height:567px}
 .al-map .al-tile{position:absolute;width:256px;height:256px;max-width:none;filter:saturate(.85)}
 .al-map svg{position:absolute;left:0;top:0}
+.al-map .al-static{position:absolute;left:0;top:0;width:680px;height:567px;max-width:none}
 .al-attr{position:absolute;right:2mm;bottom:1.5mm;font-size:6.5pt;color:#6b6b6b;background:rgba(255,255,255,.75);padding:.3mm 1.2mm;border-radius:1mm}
 .al-legend{columns:2;column-gap:8mm;margin-top:5mm;font-size:10pt;line-height:1.9;padding:0;list-style:none}
 .al-legend li{break-inside:avoid}
@@ -867,7 +868,8 @@ function ledgerImport(t) {
   });
 }
 /* ---------- 앨범형 PDF (2026-12-26) ---------- */
-// 앨범 동선 지도(2026-12-26 v4.4): CARTO Voyager 지도 타일(OpenStreetMap 자료, 키 없음)을 깔고 같은 메르카토르 좌표로 동선을 그림
+// 앨범 동선 지도(v4.5): Google Static Maps 한 장(CONFIG.GOOGLE_KEY, 'Maps Static API' 사용 설정 필요)을 깔고 같은 메르카토르 좌표로 동선을 그림.
+// 키가 없으면 OpenStreetMap 기본 타일로 대신함(CARTO는 2026-12 키 필수로 바뀌어 뺌)
 function routeSvg(ps, color) {
   const pts = ps.filter(p => isFinite(+p.lat) && isFinite(+p.lng) && +p.lat !== 0);
   if (!pts.length) return '';
@@ -884,18 +886,23 @@ function routeSvg(ps, color) {
   const ox = (Math.max(...xs) + Math.min(...xs)) / 2 - W / 2, oy = (Math.max(...ys) + Math.min(...ys)) / 2 - H / 2;
   const P = pts.map((p, i) => [xs[i] - ox, ys[i] - oy]);
   const n = 2 ** z, tiles = [];
-  for (let tx = Math.floor(ox / 256); tx <= Math.floor((ox + W) / 256); tx++)
+  const gkey = CONFIG.GOOGLE_KEY && CONFIG.GOOGLE_KEY !== 'GOOGLE_BROWSER_KEY' ? CONFIG.GOOGLE_KEY : '';
+  if (gkey && z >= 1) {                                    // 640px 제한 때문에 절반 크기·한 단계 낮은 줌·scale=2로 같은 범위를 받음
+    const cx = (ox + W / 2) / (256 * n) * 360 - 180;
+    const cy = Math.atan(Math.sinh(Math.PI * (1 - 2 * (oy + H / 2) / (256 * n)))) * 180 / Math.PI;
+    tiles.push(`<img class="al-static" alt="" src="https://maps.googleapis.com/maps/api/staticmap?center=${cy.toFixed(6)},${cx.toFixed(6)}&zoom=${z - 1}&size=${W / 2}x${Math.round(H / 2)}&scale=2&language=ko&style=feature:poi.business|visibility:off&key=${encodeURIComponent(gkey)}">`);
+  } else for (let tx = Math.floor(ox / 256); tx <= Math.floor((ox + W) / 256); tx++)
     for (let ty = Math.floor(oy / 256); ty <= Math.floor((oy + H) / 256); ty++) {
       if (ty < 0 || ty >= n) continue;
       const wx = ((tx % n) + n) % n;
-      tiles.push(`<img class="al-tile" alt="" src="https://${'abcd'[(wx + ty) % 4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${wx}/${ty}@2x.png" style="left:${(tx * 256 - ox).toFixed(1)}px;top:${(ty * 256 - oy).toFixed(1)}px">`);
+      tiles.push(`<img class="al-tile" alt="" src="https://tile.openstreetmap.org/${z}/${wx}/${ty}.png" style="left:${(tx * 256 - ox).toFixed(1)}px;top:${(ty * 256 - oy).toFixed(1)}px">`);
     }
   const days = [...new Set(pts.map(p => ymd(p.arrive)))];
   const dcol = d => ['#ff4a1c', '#1f6fd6', '#12a150', '#a259d9', '#e0a100', '#0aa2b8', '#e0457b'][Math.max(0, days.indexOf(d)) % 7];
   const segs = P.slice(1).map((q, i) => `<line x1="${P[i][0].toFixed(1)}" y1="${P[i][1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${dcol(ymd(pts[i + 1].arrive))}" stroke-width="3.2" stroke-linecap="round"${ymd(pts[i].arrive) !== ymd(pts[i + 1].arrive) ? ' stroke-dasharray="6 6"' : ''} opacity=".9"/>`).join('');
   const halo = P.slice(1).map((q, i) => `<line x1="${P[i][0].toFixed(1)}" y1="${P[i][1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>`).join('');
   const dots = P.map((q, i) => `<g><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="10" fill="${dcol(ymd(pts[i].arrive))}" stroke="#fff" stroke-width="2.2"/><text x="${q[0].toFixed(1)}" y="${(q[1] + 3.8).toFixed(1)}" font-size="10.5" font-weight="800" fill="#fff" text-anchor="middle">${esc(pts[i].seq)}</text></g>`).join('');
-  return { svg: `<div class="al-route"><div class="al-map">${tiles.join('')}<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${halo}${segs}${dots}</svg></div><span class="al-attr">© OpenStreetMap contributors © CARTO</span></div>`, dcol };
+  return { svg: `<div class="al-route"><div class="al-map">${tiles.join('')}<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${halo}${segs}${dots}</svg></div><span class="al-attr">${gkey ? '지도 © Google' : '© OpenStreetMap contributors'}</span></div>`, dcol };
 }
 function openAlbum(t) {
   const ps = placesOf(t), days = tripDays(t), color = tripColor(t);
