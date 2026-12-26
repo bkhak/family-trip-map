@@ -737,9 +737,10 @@ function daySum(st) {
     (st.spend ? `<span>${ic('i-won')}${won(st.spend)}</span>` : '') + (st.moving ? `<span>이동 중 사진 ${st.moving}장 제외</span>` : '');
 }
 // 대표 사진: 드라이브 파일 ID → 썸네일 주소('링크가 있는 사람 보기'로 공유된 파일)
-const phUrl = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w || 400}`;
+const phUrl = (id, w) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w || 400}`;
+const phUrl2 = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w || 400}`;   // 첫 주소가 막힐 때 대신
 const kindEl = (p, size) => p.photo
-  ? `<span class="kind ph" style="background-image:url('${phUrl(p.photo, 160)}')${size ? `;width:${size}px;height:${size}px;border-radius:${Math.round(size / 3.4)}px` : ''}"></span>`
+  ? `<span class="kind ph" style="background-image:url('${phUrl(p.photo, 160)}'),url('${phUrl2(p.photo, 160)}')${size ? `;width:${size}px;height:${size}px;border-radius:${Math.round(size / 3.4)}px` : ''}"></span>`
   : `<span class="kind" style="--k:${KCOL[p.kind] || KCOL.기타}${size ? `;width:${size}px;height:${size}px;border-radius:${Math.round(size / 3.4)}px` : ''}">${ic('k-' + (KINDS.includes(p.kind) ? p.kind : '기타'))}</span>`;
 const diaryOf = (t, d) => String(safeJSON(t.diaries || '')[d] || '');
 const expOf = t => ((S.data && S.data.expenses) || []).filter(e => e.trip_id === t.trip_id).sort((a, b) => String(a.date).localeCompare(String(b.date)));
@@ -856,7 +857,7 @@ function openPlace(t, p) {
   const k = KINDS.includes(p.kind) ? p.kind : '기타';
   const src = { AI: 'AI가 정리한 이름', iPhone: 'iPhone 지명', 카카오: '카카오 지도 장소', Google: 'Google 지도 장소', 사람: '직접 고친 이름' }[p.name_source] || '';
   openSheet(`
-    ${p.photo ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(p.photo)}/view" target="_blank" rel="noopener"><img class="phbig" src="${phUrl(p.photo, 900)}" alt="${esc(p.name)} 대표 사진" loading="lazy" onerror="this.parentNode.remove()"></a>` : ''}
+    ${p.photo ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(p.photo)}/view" target="_blank" rel="noopener"><img class="phbig" src="${phUrl(p.photo, 900)}" alt="${esc(p.name)} 대표 사진" loading="lazy" data-alt="${phUrl2(p.photo, 900)}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else this.parentNode.remove()"></a>` : ''}
     <div class="sh-head"><span class="kind" style="--k:${KCOL[k]};width:52px;height:52px;border-radius:15px">${ic('k-' + k)}</span>
       <div><h2>${esc(p.name)}</h2><div class="meta"><span>${esc(k)}</span>${src ? `<span>${ic('i-spark')}${src}</span>` : ''}</div></div>
       <button class="x" data-act="close" aria-label="닫기">${ic('i-x')}</button></div>
