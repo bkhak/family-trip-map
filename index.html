@@ -948,12 +948,16 @@ function openAlbum(t) {
   const noPrint = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || window.top !== window.self;
   const safariUrl = `${location.origin}${location.pathname}${WORLD ? '?m=world' : ''}#t=${encodeURIComponent(S.token)}&album=${encodeURIComponent(t.trip_id)}`;
   el.innerHTML = `<div class="al-bar"><button id="alClose">닫기</button><b>${esc(t.title)} 앨범 · ${pages.length}쪽</b>${noPrint
-      ? `<a class="pri" id="alSafari" href="${esc(safariUrl)}" target="_blank" rel="noopener">Safari에서 열기</a>` : `<button class="pri" id="alPrint">PDF로 저장</button>`}</div>
+      ? `<button id="alCopy">링크 복사</button><a class="pri" id="alSafari" href="${esc('x-safari-' + safariUrl)}">Safari에서 열기</a>` : `<button class="pri" id="alPrint">PDF로 저장</button>`}</div>
     <p class="al-help">${noPrint
-      ? "홈 화면 앱에서는 인쇄 창이 열리지 않아요. 'Safari에서 열기'를 누르면 같은 앨범이 Safari에 열리고, 거기서 'PDF로 저장' › 인쇄 미리보기에서 공유 버튼 › '파일에 저장'을 고르면 돼요."
+      ? "홈 화면 앱에서는 인쇄 창이 열리지 않아요. 'Safari에서 열기'를 누르면 같은 앨범이 Safari에 열리고(iOS 17 이상), 거기서 'PDF로 저장' › 인쇄 미리보기에서 공유 버튼 › '파일에 저장'을 고르면 돼요. 안 넘어가면 '링크 복사' 후 Safari 주소창에 붙여 넣으세요."
       : "'PDF로 저장'을 누르면 인쇄 창이 열려요. Mac은 왼쪽 아래 'PDF' › 'PDF로 저장', iPhone Safari는 인쇄 미리보기에서 공유 버튼 › '파일에 저장'을 고르면 돼요."}</p>${pages.join('')}`;
   el.classList.add('on'); el.scrollTop = 0; document.body.style.overflow = 'hidden';
   $('#alClose').onclick = closeAlbum;
+  if ($('#alCopy')) $('#alCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(safariUrl); toast('링크를 복사했어요. Safari 주소창에 붙여 넣으세요'); }
+    catch (e) { prompt('이 링크를 복사해 Safari에 붙여 넣으세요', safariUrl); }
+  };
   if (!$('#alPrint')) return;
   $('#alPrint').onclick = async e => {
     const b = e.currentTarget; b.disabled = true; b.textContent = '사진 불러오는 중…';
