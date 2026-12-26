@@ -124,7 +124,7 @@ main{position:relative;overflow:hidden}
 .stop2{--s:30px;position:relative;box-sizing:border-box;flex:none;width:var(--s);height:var(--s);min-width:var(--s);min-height:var(--s);max-width:var(--s);max-height:var(--s);aspect-ratio:1;border-radius:50%;border:2.5px solid #fff;background:var(--c);color:#fff;padding:0;cursor:pointer;
   box-shadow:0 0 0 2px var(--c),0 3px 8px rgba(0,0,0,.35);font:800 12.5px/1 sans-serif;display:grid;place-items:center;overflow:visible}
 .stop2 span{font-size:calc(var(--s) * .4)}
-.stop2.ph img{position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:50%;object-fit:cover;display:block}   /* 세로 사진도 원형 유지(사파리에서 사진 높이만큼 늘어나던 문제) */
+.stop2.ph .im{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:50%;background:center/cover no-repeat}   /* img 대신 배경 그림: 지도·브라우저의 img 규칙(height:auto 등)이 끼어들어 타원이 되지 않게 */
 .stop2.ph b{position:absolute;right:-7px;bottom:-5px;min-width:20px;height:20px;border-radius:10px;background:var(--c);border:2px solid #fff;font-size:11px;line-height:16px;padding:0 4px;box-sizing:border-box}
 .leg{width:18px;height:18px;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center;transform:rotate(var(--r));box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none}
 .leg svg{width:12px;height:12px}
@@ -136,13 +136,13 @@ main{position:relative;overflow:hidden}
 .picklist .btn i{flex:none;width:12px;height:12px;border-radius:6px}
 .picklist .btn small{margin-left:auto;color:var(--soft);font-weight:600}
 .clu{width:44px;height:44px;border-radius:22px;border:3px solid #fff;background:var(--acc);color:#fff;font:800 15px/1 sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.3);cursor:pointer}
-#legend{position:absolute;left:10px;top:70px;z-index:6;display:none;gap:4px 10px;flex-wrap:wrap;max-width:calc(100% - 80px);background:rgba(255,255,255,.92);border-radius:10px;padding:6px 10px;font-size:11.5px;font-weight:700;color:#3b4250;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#legend{position:absolute;left:10px;top:70px;z-index:6;display:none;gap:4px 10px;flex-wrap:wrap;max-width:calc(100% - 80px);background:var(--card);border-radius:10px;padding:6px 10px;font-size:11.5px;font-weight:700;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.15)}
 #legend.on{display:flex}
 #legend span{display:inline-flex;align-items:center;gap:5px}
-#legend i{display:inline-block;width:22px;height:0;border-top:3px solid #3b4250}
+#legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--ink)}
 #legend .lg-dot i{border-top-style:dotted}
 #legend .lg-night i{border-top-style:dashed;opacity:.7}
-#legend .lg-fly i{border-top:3px dashed #3b4250;width:18px;border-radius:8px}
+#legend .lg-fly i{border-top:3px dashed var(--ink);width:18px;border-radius:8px}
 .stop{min-width:26px;height:26px;border-radius:13px;border:2.5px solid #fff;background:var(--c);color:#fff;font:800 12.5px/21px sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer;padding:0 4px}
 .sheet{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;background:var(--card);border-radius:20px;box-shadow:var(--shadow);max-height:56%;display:none;flex-direction:column;overflow:hidden}
 .sheet.on{display:flex}
@@ -418,12 +418,13 @@ main{position:relative;overflow:hidden}
 {
 /* ① 여기 두 값만 바꾸면 됩니다 */
 const CONFIG = {
-  API: 'https://script.google.com/macros/s/AKfycbxwcZjoQempbnjDMSamwRUfq-LneajdnTUB0TN8PzMULDLxCu-dvRYYu9pS2LlPc_A/exec',   // Apps Script 웹 앱 URL
-  KAKAO_KEY: '9ee188e0e53cff8948ed2c80e46bf725',                                    // 카카오 JavaScript 키 (REST 키 아님) — 국내판
-  GOOGLE_KEY: 'AIzaSyAbGZPeEr9S34r6UxCpUWWTBCLsvpTiNRE'                                // Google Maps 브라우저 키 (웹사이트 제한) — 국외판
-};
+    API: 'https://script.google.com/macros/s/AKfycbxwcZjoQempbnjDMSamwRUfq-LneajdnTUB0TN8PzMULDLxCu-dvRYYu9pS2LlPc_A/exec',   // Apps Script 웹 앱 URL
+    KAKAO_KEY: '9ee188e0e53cff8948ed2c80e46bf725',                                    // 카카오 JavaScript 키 (REST 키 아님) — 국내판
+    GOOGLE_KEY: 'AIzaSyAbGZPeEr9S34r6UxCpUWWTBCLsvpTiNRE'                                // Google Maps 브라우저 키 (웹사이트 제한) — 국외판
+  };
 const VERSION = '3.0 (2026-12-25)';
 // 같은 파일 하나로 두 앱: 주소에 ?m=world가 있으면 국외판(Google 지도·나라 목록), 없으면 국내판(카카오맵)
+const APP_VER = '5.0.2';                                     // 설정 탭 맨 아래에 표시(새 파일이 반영됐는지 확인용)
 const WORLD = new URLSearchParams(location.search).get('m') === 'world' || new URLSearchParams(String(location.hash).slice(1)).get('m') === 'world';
 const PRE = WORLD ? 'w_' : '';                                   // 앱 이름·아이콘 설정 키(국외판은 w_)
 const LS_APP = WORLD ? 'ftm_app_w' : 'ftm_app';
@@ -850,7 +851,7 @@ function stopEl(p, color, onClick) {
   el.className = 'stop2' + (p.photo ? ' ph' : ''); el.style.setProperty('--c', color); el.style.setProperty('--s', (p.photo ? Math.max(sz, 40) : sz) + 'px');
   el.setAttribute('aria-label', `${p.seq}. ${p.name} · 사진 ${p.photos}장`);
   el.innerHTML = p.photo
-    ? `<img src="${phUrl(p.photo, 160)}" alt="" loading="lazy" data-alt="${phUrl2(p.photo, 160)}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else this.remove()"><b>${esc(p.seq)}</b>`
+    ? `<span class="im" style="background-image:url('${phUrl(p.photo, 160)}'),url('${phUrl2(p.photo, 160)}')"></span><b>${esc(p.seq)}</b>`
     : `<span>${esc(p.seq)}</span>`;
   el.onclick = ev => { ev.stopPropagation(); onClick(); };
   return el;
@@ -1566,7 +1567,8 @@ function renderSettings() {
       <div class="kv"><span>여행 데이터</span><span>${S.data ? `${S.data.trips.length}개 여행 · ${S.data.places.length}개 장소${WORLD ? ` · ${visited().size}개국` : ''}` : '–'}</span></div>
       <div class="kv"><span>${M.name}</span><span class="${S.map ? 'ok' : 'no'}">${S.map ? '연결됨' : '연결 안 됨'}</span></div>
       <div class="kv"><span>버전</span><span>${VERSION}</span></div>
-      <button class="btn dim" id="sOut" style="width:100%;margin-top:10px">이 기기에서 연결 끊기</button></div>`;
+      <button class="btn dim" id="sOut" style="width:100%;margin-top:10px">이 기기에서 연결 끊기</button></div>
+    <p class="d" id="ver" style="text-align:center;margin:14px 0 4px">화면 버전 ${APP_VER}</p>`;
   updatePreview();
   $('#setBody').querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { d.app_color = b.dataset.c; renderSettingsKeep(); }; });
   $('#setBody').querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { d.app_icon = b.dataset.i; d.app_icon_img = ''; renderSettingsKeep(); }; });
