@@ -813,7 +813,8 @@ const phUrl2 = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURIComp
 const kindEl = (p, size) => p.photo
   ? `<span class="kind ph" style="background-image:url('${phUrl(p.photo, 160)}'),url('${phUrl2(p.photo, 160)}')${size ? `;width:${size}px;height:${size}px;border-radius:${Math.round(size / 3.4)}px` : ''}"></span>`
   : `<span class="kind" style="--k:${KCOL[p.kind] || KCOL.기타}${size ? `;width:${size}px;height:${size}px;border-radius:${Math.round(size / 3.4)}px` : ''}">${ic('k-' + (KINDS.includes(p.kind) ? p.kind : '기타'))}</span>`;
-const diaryOf = (t, d) => String(safeJSON(t.diaries || '')[d] || '');
+// AI 하루 일기: 당일 여행(장소 날짜가 하루뿐)은 요약과 겹쳐 보여 주지 않음(사용자 요청 2026-12-26)
+const diaryOf = (t, d) => tripDays(t).length > 1 ? String(safeJSON(t.diaries || '')[d] || '') : '';
 const expOf = t => ((S.data && S.data.expenses) || []).filter(e => e.trip_id === t.trip_id).sort((a, b) => String(a.date).localeCompare(String(b.date)));
 const tripSpend = t => expOf(t).reduce((s, e) => s + Number(e.amount || 0), 0);
 function expBlock(t) {
@@ -1369,7 +1370,10 @@ function hidePlace(t, p) {                                  // 비행기 안·�
       <p class="meta" style="margin:0 0 14px">지도 동선과 장소 목록에서 빠지고, 단축어로 다시 올려도 계속 빠져요. iPhone 사진은 그대로예요. 여행 수정의 '뺀 장소 되살리기'로 되돌릴 수 있어요.</p>
       <div class="btns"><button class="btn" id="mCancel">취소</button><button class="btn pri" id="mGo" style="background:#e5484d;border-color:#e5484d">빼기</button></div>`);
     $('#mCancel').onclick = closeModal;
-    $('#mGo').onclick = e => run(e.currentTarget, 'hidePlace', { place_id: p.place_id }, () => toast('장소를 뺐어요'));
+    $('#mGo').onclick = e => run(e.currentTarget, 'hidePlace', { place_id: p.place_id }, r => {
+      toast(`장소를 뺐어요${r && r.hidden ? ` (사진 ${r.hidden}장)` : ''}`);
+      S.current = t;                                        // 빼고 나면 장소 창 대신 그 여행 화면을 새로 보여 줌(예전 장소 창이 남아 안 빠진 것처럼 보이던 문제)
+    });
   });
 }
 function editPlace(t, p) {
