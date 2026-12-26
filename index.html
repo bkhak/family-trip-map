@@ -316,10 +316,14 @@ main{position:relative;overflow:hidden}
 .al-h{display:flex;align-items:baseline;gap:4mm;border-bottom:2px solid #1b1f26;padding-bottom:2.5mm;margin-bottom:5mm}
 .al-h h2{margin:0;font-size:19pt;letter-spacing:-.02em}
 .al-h span{font-size:10.5pt;color:#7b766d}
-.al-route{width:100%;height:150mm;border:1px solid #e6e1d7;border-radius:4mm;background:#f6f3ec}
+.al-route{position:relative;width:180mm;height:150mm;border:1px solid #e6e1d7;border-radius:4mm;background:#eef0ec;overflow:hidden}
+.al-map{position:absolute;left:0;top:0;width:680px;height:567px}
+.al-map .al-tile{position:absolute;width:256px;height:256px;max-width:none;filter:saturate(.85)}
+.al-map svg{position:absolute;left:0;top:0}
+.al-attr{position:absolute;right:2mm;bottom:1.5mm;font-size:6.5pt;color:#6b6b6b;background:rgba(255,255,255,.75);padding:.3mm 1.2mm;border-radius:1mm}
 .al-legend{columns:2;column-gap:8mm;margin-top:5mm;font-size:10pt;line-height:1.9;padding:0;list-style:none}
 .al-legend li{break-inside:avoid}
-.al-legend i{display:inline-grid;place-items:center;width:5.2mm;height:5.2mm;border-radius:50%;color:#fff;font-style:normal;font-size:8pt;font-weight:800;margin-right:2mm;vertical-align:1px}
+.al-legend i{display:inline-block;width:5.4mm;height:5.4mm;line-height:5.4mm;text-align:center;border-radius:50%;color:#fff;font-style:normal;font-size:7.5pt;font-weight:800;margin-right:2mm;vertical-align:middle;overflow:visible;letter-spacing:-.03em}
 .al-diary{font-size:11pt;line-height:1.75;background:#f4efe4;border-radius:3mm;padding:4mm 5mm;margin-bottom:5mm}
 .al-diary b{display:block;font-size:8.5pt;letter-spacing:.12em;color:#8b8478;margin-bottom:1mm}
 .al-dstat{font-size:9.5pt;color:#7b766d;margin:-2mm 0 5mm}
@@ -329,7 +333,7 @@ main{position:relative;overflow:hidden}
 .al-card .im.none{background:#f1ede4}
 .al-card .im.none svg{width:12mm;height:12mm;color:#c9c2b5}
 .al-card h3{margin:2.5mm 0 .5mm;font-size:12pt;display:flex;gap:2mm;align-items:center}
-.al-card h3 i{flex:none;display:inline-grid;place-items:center;width:5.4mm;height:5.4mm;border-radius:50%;color:#fff;font-style:normal;font-size:8pt;font-weight:800}
+.al-card h3 i{flex:none;display:inline-block;width:5.6mm;height:5.6mm;line-height:5.6mm;text-align:center;border-radius:50%;color:#fff;font-style:normal;font-size:7.5pt;font-weight:800;letter-spacing:-.03em}
 .al-card p{margin:0;font-size:9pt;color:#7b766d}
 .al-exp{width:100%;border-collapse:collapse;font-size:10pt}
 .al-exp td,.al-exp th{padding:2mm 1mm;border-bottom:1px solid #e6e1d7;text-align:left}
@@ -863,21 +867,35 @@ function ledgerImport(t) {
   });
 }
 /* ---------- 앨범형 PDF (2026-12-26) ---------- */
-function routeSvg(ps, color) {                             // 지도 없이 그리는 동선 그림(위경도를 비율 맞춰 투영)
-  const pts = ps.filter(p => isFinite(+p.lat) && isFinite(+p.lng));
+// 앨범 동선 지도(2026-12-26 v4.4): CARTO Voyager 지도 타일(OpenStreetMap 자료, 키 없음)을 깔고 같은 메르카토르 좌표로 동선을 그림
+function routeSvg(ps, color) {
+  const pts = ps.filter(p => isFinite(+p.lat) && isFinite(+p.lng) && +p.lat !== 0);
   if (!pts.length) return '';
-  const W = 180, H = 150, pad = 14;
-  const lat0 = pts.reduce((s, p) => s + +p.lat, 0) / pts.length, kx = Math.cos(lat0 * Math.PI / 180);
-  const xs = pts.map(p => +p.lng * kx), ys = pts.map(p => -p.lat);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const sc = Math.min((W - pad * 2) / Math.max(x1 - x0, 1e-6), (H - pad * 2) / Math.max(y1 - y0, 1e-6));
-  const ox = (W - (x1 - x0) * sc) / 2, oy = (H - (y1 - y0) * sc) / 2;
-  const P = pts.map((p, i) => [ox + (xs[i] - x0) * sc, oy + (ys[i] - y0) * sc]);
+  const W = 680, H = 567, pad = 46;                        // 180mm × 150mm (96dpi 기준 px)
+  const mx = (lng, z) => (+lng + 180) / 360 * 256 * 2 ** z;
+  const my = (lat, z) => { const r = +lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 256 * 2 ** z; };
+  let z = 17;
+  for (; z > 2; z--) {
+    const xs = pts.map(p => mx(p.lng, z)), ys = pts.map(p => my(p.lat, z));
+    if (Math.max(...xs) - Math.min(...xs) <= W - pad * 2 && Math.max(...ys) - Math.min(...ys) <= H - pad * 2) break;
+  }
+  if (pts.length === 1) z = Math.min(z, 14);
+  const xs = pts.map(p => mx(p.lng, z)), ys = pts.map(p => my(p.lat, z));
+  const ox = (Math.max(...xs) + Math.min(...xs)) / 2 - W / 2, oy = (Math.max(...ys) + Math.min(...ys)) / 2 - H / 2;
+  const P = pts.map((p, i) => [xs[i] - ox, ys[i] - oy]);
+  const n = 2 ** z, tiles = [];
+  for (let tx = Math.floor(ox / 256); tx <= Math.floor((ox + W) / 256); tx++)
+    for (let ty = Math.floor(oy / 256); ty <= Math.floor((oy + H) / 256); ty++) {
+      if (ty < 0 || ty >= n) continue;
+      const wx = ((tx % n) + n) % n;
+      tiles.push(`<img class="al-tile" alt="" src="https://${'abcd'[(wx + ty) % 4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${wx}/${ty}@2x.png" style="left:${(tx * 256 - ox).toFixed(1)}px;top:${(ty * 256 - oy).toFixed(1)}px">`);
+    }
   const days = [...new Set(pts.map(p => ymd(p.arrive)))];
-  const dcol = d => ['#ff4a1c', '#1f6fd6', '#12a150', '#a259d9', '#e0a100', '#0aa2b8', '#e0457b'][days.indexOf(d) % 7];
-  const segs = P.slice(1).map((q, i) => `<line x1="${P[i][0].toFixed(1)}" y1="${P[i][1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${dcol(ymd(pts[i + 1].arrive))}" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="${ymd(pts[i].arrive) !== ymd(pts[i + 1].arrive) ? '2 2' : ''}" opacity=".85"/>`).join('');
-  const dots = P.map((q, i) => `<g><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.3" fill="${dcol(ymd(pts[i].arrive))}" stroke="#fff" stroke-width=".8"/><text x="${q[0].toFixed(1)}" y="${(q[1] + 1.25).toFixed(1)}" font-size="3.3" font-weight="800" fill="#fff" text-anchor="middle">${esc(pts[i].seq)}</text></g>`).join('');
-  return { svg: `<svg class="al-route" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${segs}${dots}</svg>`, dcol };
+  const dcol = d => ['#ff4a1c', '#1f6fd6', '#12a150', '#a259d9', '#e0a100', '#0aa2b8', '#e0457b'][Math.max(0, days.indexOf(d)) % 7];
+  const segs = P.slice(1).map((q, i) => `<line x1="${P[i][0].toFixed(1)}" y1="${P[i][1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${dcol(ymd(pts[i + 1].arrive))}" stroke-width="3.2" stroke-linecap="round"${ymd(pts[i].arrive) !== ymd(pts[i + 1].arrive) ? ' stroke-dasharray="6 6"' : ''} opacity=".9"/>`).join('');
+  const halo = P.slice(1).map((q, i) => `<line x1="${P[i][0].toFixed(1)}" y1="${P[i][1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>`).join('');
+  const dots = P.map((q, i) => `<g><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="10" fill="${dcol(ymd(pts[i].arrive))}" stroke="#fff" stroke-width="2.2"/><text x="${q[0].toFixed(1)}" y="${(q[1] + 3.8).toFixed(1)}" font-size="10.5" font-weight="800" fill="#fff" text-anchor="middle">${esc(pts[i].seq)}</text></g>`).join('');
+  return { svg: `<div class="al-route"><div class="al-map">${tiles.join('')}<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${halo}${segs}${dots}</svg></div><span class="al-attr">© OpenStreetMap contributors © CARTO</span></div>`, dcol };
 }
 function openAlbum(t) {
   const ps = placesOf(t), days = tripDays(t), color = tripColor(t);
@@ -929,6 +947,7 @@ function openAlbum(t) {
 function closeAlbum() { $('#album').classList.remove('on'); $('#album').innerHTML = ''; document.body.style.overflow = ''; }
 function albumImagesReady(el) {                            // 배경 사진이 다 내려받아질 때까지(최대 12초) 기다린 뒤 인쇄
   const urls = [...el.querySelectorAll('[style*="background-image"]')].flatMap(x => [...x.style.backgroundImage.matchAll(/url\(["']?([^"')]+)/g)].map(m => m[1]).slice(0, 1));
+  urls.push(...[...el.querySelectorAll('img')].map(i => i.src));
   const one = u => new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = u; });
   return Promise.race([Promise.all(urls.map(one)), new Promise(res => setTimeout(res, 12000))]);
 }
