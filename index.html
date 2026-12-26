@@ -296,7 +296,8 @@ main{position:relative;overflow:hidden}
 .al-bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px);padding-top:max(10px,env(safe-area-inset-top));background:rgba(20,24,31,.92);color:#fff;backdrop-filter:blur(8px)}
 .al-bar b{flex:1;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .al-bar button{min-height:40px;border-radius:10px;border:0;padding:0 14px;font-weight:700;font-size:14px;background:#2b313b;color:#fff}
-.al-bar button.pri{background:var(--acc)}
+.al-bar button.pri,.al-bar a.pri{background:var(--acc)}
+.al-bar a.pri{display:inline-flex;align-items:center;min-height:40px;border-radius:10px;padding:0 14px;font-weight:700;font-size:14px;color:#fff;text-decoration:none}
 .al-help{max-width:210mm;margin:10px auto 0;padding:0 12px;font-size:13px;color:#4b5260;line-height:1.55}
 .al-page{width:210mm;min-height:297mm;box-sizing:border-box;margin:12px auto;background:#fffdf9;padding:16mm 15mm 14mm;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.18);font-family:inherit}
 .al-page .ft{position:absolute;left:15mm;right:15mm;bottom:7mm;display:flex;justify-content:space-between;font-size:9pt;color:#9a958c}
@@ -454,6 +455,7 @@ function readLink(text) {
 }
 function boot() {
   const { t, k } = readLink(location.hash ? location.href : '');
+  S.albumWant = new URLSearchParams(String(location.hash).slice(1)).get('album') || '';   // Safari에서 앨범 바로 열기
   if (t) LS.set('ftm_token', t);
   if (k) LS.set('ftm_edit', k);
   S.token = LS.get('ftm_token');
@@ -494,6 +496,7 @@ async function load(keepView) {
     LS.set(LS_APP, JSON.stringify(Object.assign({}, app, { app_icon_img: app.app_icon_img.length < 60000 ? app.app_icon_img : '' })));
     applyApp(app);
     renderYears(); renderList(); renderSettings(); M.countries(); if (S.tab === 'stat') renderStat();
+    if (S.albumWant) { const at = d.allTrips.find(x => x.trip_id === S.albumWant); S.albumWant = ''; if (at) openAlbum(at); }
     if (S.regions) M.regions();
     if (S.map) renderPins(!keepView);
     if (S.current) {
@@ -941,10 +944,17 @@ function openAlbum(t) {
       ${i + 28 >= exps.length ? `<tfoot><tr><td colspan="3">합계</td><td>${won(spend)}</td></tr></tfoot>` : ''}</table>${ft(pg++)}</section>`);
   }
   const el = $('#album');
-  el.innerHTML = `<div class="al-bar"><button id="alClose">닫기</button><b>${esc(t.title)} 앨범 · ${pages.length}쪽</b><button class="pri" id="alPrint">PDF로 저장</button></div>
-    <p class="al-help">'PDF로 저장'을 누르면 인쇄 창이 열려요. Mac은 왼쪽 아래 'PDF' › 'PDF로 저장', iPhone은 인쇄 미리보기에서 공유 버튼 › '파일에 저장'을 고르면 돼요. 인쇄 창이 안 열리면 Safari로 열어 주세요.</p>${pages.join('')}`;
+  // iPhone 홈 화면 웹앱·다른 페이지 안(iframe)에서는 인쇄 창이 열리지 않음 → Safari 새 탭으로 같은 앨범을 열게 함
+  const noPrint = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || window.top !== window.self;
+  const safariUrl = `${location.origin}${location.pathname}${WORLD ? '?m=world' : ''}#t=${encodeURIComponent(S.token)}&album=${encodeURIComponent(t.trip_id)}`;
+  el.innerHTML = `<div class="al-bar"><button id="alClose">닫기</button><b>${esc(t.title)} 앨범 · ${pages.length}쪽</b>${noPrint
+      ? `<a class="pri" id="alSafari" href="${esc(safariUrl)}" target="_blank" rel="noopener">Safari에서 열기</a>` : `<button class="pri" id="alPrint">PDF로 저장</button>`}</div>
+    <p class="al-help">${noPrint
+      ? "홈 화면 앱에서는 인쇄 창이 열리지 않아요. 'Safari에서 열기'를 누르면 같은 앨범이 Safari에 열리고, 거기서 'PDF로 저장' › 인쇄 미리보기에서 공유 버튼 › '파일에 저장'을 고르면 돼요."
+      : "'PDF로 저장'을 누르면 인쇄 창이 열려요. Mac은 왼쪽 아래 'PDF' › 'PDF로 저장', iPhone Safari는 인쇄 미리보기에서 공유 버튼 › '파일에 저장'을 고르면 돼요."}</p>${pages.join('')}`;
   el.classList.add('on'); el.scrollTop = 0; document.body.style.overflow = 'hidden';
   $('#alClose').onclick = closeAlbum;
+  if (!$('#alPrint')) return;
   $('#alPrint').onclick = async e => {
     const b = e.currentTarget; b.disabled = true; b.textContent = '사진 불러오는 중…';
     await albumImagesReady(el); b.disabled = false; b.textContent = 'PDF로 저장';
