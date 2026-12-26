@@ -957,6 +957,9 @@ function openAlbum(t) {
       ? "홈 화면 앱에서는 인쇄 창이 열리지 않아요. 'Safari에서 열기'를 누르면 같은 앨범이 Safari에 열리고(iOS 17 이상), 거기서 'PDF로 저장' › 인쇄 미리보기에서 공유 버튼 › '파일에 저장'을 고르면 돼요. 안 넘어가면 '링크 복사' 후 Safari 주소창에 붙여 넣으세요."
       : "'PDF로 저장'을 누르면 인쇄 창이 열려요. Mac은 왼쪽 아래 'PDF' › 'PDF로 저장', iPhone Safari는 인쇄 미리보기에서 공유 버튼 › '파일에 저장'을 고르면 돼요."}</p>${pages.join('')}`;
   el.classList.add('on'); el.scrollTop = 0; document.body.style.overflow = 'hidden';
+  // 인쇄로 만든 PDF 파일 이름 = 문서 제목 → 앨범 이름으로 바꿔 두고, 닫을 때 되돌림
+  if (S.titleBefore == null) S.titleBefore = document.title;
+  document.title = `${t.title} 앨범`.replace(/[\\/:*?"<>|]/g, ' ').trim();
   $('#alClose').onclick = closeAlbum;
   if ($('#alCopy')) $('#alCopy').onclick = async () => {
     try { await navigator.clipboard.writeText(safariUrl); toast('링크를 복사했어요. Safari 주소창에 붙여 넣으세요'); }
@@ -969,7 +972,7 @@ function openAlbum(t) {
     try { window.print(); } catch (err) { toast('이 화면에서는 인쇄를 열 수 없어요. Safari에서 열어 주세요'); }
   };
 }
-function closeAlbum() { $('#album').classList.remove('on'); $('#album').innerHTML = ''; document.body.style.overflow = ''; }
+function closeAlbum() { if (S.titleBefore != null) { document.title = S.titleBefore; S.titleBefore = null; } $('#album').classList.remove('on'); $('#album').innerHTML = ''; document.body.style.overflow = ''; }
 function albumImagesReady(el) {                            // 배경 사진이 다 내려받아질 때까지(최대 12초) 기다린 뒤 인쇄
   const urls = [...el.querySelectorAll('[style*="background-image"]')].flatMap(x => [...x.style.backgroundImage.matchAll(/url\(["']?([^"')]+)/g)].map(m => m[1]).slice(0, 1));
   urls.push(...[...el.querySelectorAll('img')].map(i => i.src));
