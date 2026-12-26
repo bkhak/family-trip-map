@@ -299,10 +299,10 @@ main{position:relative;overflow:hidden}
 .al-bar button.pri,.al-bar a.pri{background:var(--acc)}
 .al-bar a.pri{display:inline-flex;align-items:center;min-height:40px;border-radius:10px;padding:0 14px;font-weight:700;font-size:14px;color:#fff;text-decoration:none}
 .al-help{max-width:210mm;margin:10px auto 0;padding:0 12px;font-size:13px;color:#4b5260;line-height:1.55}
-.al-page{width:210mm;min-height:297mm;box-sizing:border-box;margin:12px auto;background:#fffdf9;padding:16mm 15mm 14mm;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.18);font-family:inherit}
+.al-page{width:210mm;min-height:280mm;box-sizing:border-box;margin:12px auto;background:#fffdf9;padding:16mm 15mm 14mm;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.18);font-family:inherit}
 .al-page .ft{position:absolute;left:15mm;right:15mm;bottom:7mm;display:flex;justify-content:space-between;font-size:9pt;color:#9a958c}
 .al-cover{display:flex;flex-direction:column;padding:0;overflow:hidden}
-.al-cover .ph{height:150mm;background:#e9e5dc center/cover no-repeat}
+.al-cover .ph{height:140mm;background:#e9e5dc center/cover no-repeat}
 .al-cover .ph.none{display:grid;place-items:center;background:linear-gradient(160deg,var(--acc),#1b1f26)}
 .al-cover .ph.none svg{width:40mm;height:40mm;color:#fff;opacity:.85}
 .al-cover .tx{padding:12mm 15mm 0}
@@ -325,13 +325,15 @@ main{position:relative;overflow:hidden}
 .al-attr{position:absolute;right:2mm;bottom:1.5mm;font-size:6.5pt;color:#6b6b6b;background:rgba(255,255,255,.75);padding:.3mm 1.2mm;border-radius:1mm}
 .al-legend{columns:2;column-gap:8mm;margin-top:5mm;font-size:10pt;line-height:1.9;padding:0;list-style:none}
 .al-legend li{break-inside:avoid}
+.al-legend.many{columns:3;column-gap:5mm;font-size:8.5pt;line-height:1.75}
+.al-legend.many li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .al-legend i{display:inline-block;width:5.4mm;height:5.4mm;line-height:5.4mm;text-align:center;border-radius:50%;color:#fff;font-style:normal;font-size:7.5pt;font-weight:800;margin-right:2mm;vertical-align:middle;overflow:visible;letter-spacing:-.03em}
 .al-diary{font-size:11pt;line-height:1.75;background:#f4efe4;border-radius:3mm;padding:4mm 5mm;margin-bottom:5mm}
 .al-diary b{display:block;font-size:8.5pt;letter-spacing:.12em;color:#8b8478;margin-bottom:1mm}
 .al-dstat{font-size:9.5pt;color:#7b766d;margin:-2mm 0 5mm}
-.al-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5mm}
+.al-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4mm 5mm}
 .al-card{break-inside:avoid;page-break-inside:avoid}
-.al-card .im{aspect-ratio:4/3;border-radius:3mm;background:#ece8df center/cover no-repeat;display:grid;place-items:center}
+.al-card .im{aspect-ratio:16/10;border-radius:3mm;background:#ece8df center/cover no-repeat;display:grid;place-items:center}
 .al-card .im.none{background:#f1ede4}
 .al-card .im.none svg{width:12mm;height:12mm;color:#c9c2b5}
 .al-card h3{margin:2.5mm 0 .5mm;font-size:12pt;display:flex;gap:2mm;align-items:center}
@@ -349,7 +351,7 @@ main{position:relative;overflow:hidden}
   body>*:not(#album){display:none!important}
   #album{display:block!important;position:static;overflow:visible;background:#fff}
   .al-bar,.al-help{display:none!important}
-  .al-page{margin:0;box-shadow:none;page-break-after:always;break-after:page;width:210mm;height:297mm;min-height:0;overflow:hidden}
+  .al-page{margin:0;box-shadow:none;page-break-after:always;break-after:page;width:210mm;height:280mm;min-height:0;overflow:hidden}
   .al-page:last-child{page-break-after:auto;break-after:auto}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -399,7 +401,7 @@ const CONFIG = {
 };
 const VERSION = '3.0 (2026-12-25)';
 // 같은 파일 하나로 두 앱: 주소에 ?m=world가 있으면 국외판(Google 지도·나라 목록), 없으면 국내판(카카오맵)
-const WORLD = new URLSearchParams(location.search).get('m') === 'world';
+const WORLD = new URLSearchParams(location.search).get('m') === 'world' || new URLSearchParams(String(location.hash).slice(1)).get('m') === 'world';
 const PRE = WORLD ? 'w_' : '';                                   // 앱 이름·아이콘 설정 키(국외판은 w_)
 const LS_APP = WORLD ? 'ftm_app_w' : 'ftm_app';
 
@@ -923,11 +925,13 @@ function openAlbum(t) {
         <div><b>${photosOf(t).toLocaleString()}장</b><span>사진</span></div><div><b>${km ? kmTxt(km) : '-'}</b><span>이동 거리</span></div><div><b>${spend ? won(spend).replace('원', '') : '-'}</b><span>지출(원)</span></div></div>
       ${t.summary ? `<div class="al-sum">${esc(t.summary)}</div>` : ''}</div>${ft(pg++)}</section>`);
   if (r.svg && ps.length > 1) pages.push(`<section class="al-page"><div class="al-h"><h2>우리가 다닌 길</h2><span>${days.length > 1 ? '색은 날짜, 점선은 다음 날로 이동' : '번호는 들른 순서'}</span></div>
-    ${r.svg}<ul class="al-legend">${ps.map(p => `<li><i style="background:${r.dcol(ymd(p.arrive))}">${esc(p.seq)}</i>${esc(p.name)} <span style="color:#9a958c">${esc(hm(p.arrive))}</span></li>`).join('')}</ul>${ft(pg++)}</section>`);
+    ${r.svg}<ul class="al-legend${ps.length > 10 ? ' many' : ''}">${ps.map(p => `<li><i style="background:${r.dcol(ymd(p.arrive))}">${esc(p.seq)}</i>${esc(p.name)} <span style="color:#9a958c">${esc(hm(p.arrive))}</span></li>`).join('')}</ul>${ft(pg++)}</section>`);
   (days.length ? days : [{ d: '', label: '여행', sub: '' }]).forEach(x => {
     const dp = x.d ? ps.filter(p => ymd(p.arrive) === x.d) : ps, st = x.d ? dayStat(t, x.d) : null;
-    for (let i = 0; i < Math.max(dp.length, 1); i += 6) {      // 한 쪽에 장소 6곳(2열×3줄)
-      const chunk = dp.slice(i, i + 6), first = i === 0;
+    const hasDiary = !!(x.d && diaryOf(t, x.d));
+    for (let i = 0, n; i < Math.max(dp.length, 1); i += n) {      // 한 쪽에 장소 6곳(2열×3줄), 일기 있는 첫 쪽은 4곳
+      const first = i === 0; n = first && hasDiary ? 4 : 6;
+      const chunk = dp.slice(i, i + n);
       pages.push(`<section class="al-page"><div class="al-h"><h2>${esc(x.label)}</h2><span>${esc(x.sub)}${first ? '' : ' (이어서)'}</span></div>
         ${first && st ? `<div class="al-dstat">장소 ${st.places}곳 · 이동 약 ${kmTxt(st.km)} · 사진 ${st.photos}장${st.spend ? ` · 지출 ${won(st.spend)}` : ''}</div>` : ''}
         ${first && x.d && diaryOf(t, x.d) ? `<div class="al-diary"><b>그날의 일기</b>${esc(diaryOf(t, x.d))}</div>` : ''}
@@ -946,7 +950,7 @@ function openAlbum(t) {
   const el = $('#album');
   // iPhone 홈 화면 웹앱·다른 페이지 안(iframe)에서는 인쇄 창이 열리지 않음 → Safari 새 탭으로 같은 앨범을 열게 함
   const noPrint = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || window.top !== window.self;
-  const safariUrl = `${location.origin}${location.pathname}${WORLD ? '?m=world' : ''}#t=${encodeURIComponent(S.token)}&album=${encodeURIComponent(t.trip_id)}`;
+  const safariUrl = `${location.origin}${location.pathname}#${WORLD ? 'm=world&' : ''}t=${encodeURIComponent(S.token)}&album=${encodeURIComponent(t.trip_id)}`;
   el.innerHTML = `<div class="al-bar"><button id="alClose">닫기</button><b>${esc(t.title)} 앨범 · ${pages.length}쪽</b>${noPrint
       ? `<button id="alCopy">링크 복사</button><a class="pri" id="alSafari" href="${esc('x-safari-' + safariUrl)}">Safari에서 열기</a>` : `<button class="pri" id="alPrint">PDF로 저장</button>`}</div>
     <p class="al-help">${noPrint
