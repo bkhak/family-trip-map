@@ -146,7 +146,13 @@ main{position:relative;overflow:hidden}
 .stop{min-width:26px;height:26px;border-radius:13px;border:2.5px solid #fff;background:var(--c);color:#fff;font:800 12.5px/21px sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer;padding:0 4px}
 .sheet{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;background:var(--card);border-radius:20px;box-shadow:var(--shadow);max-height:56%;display:none;flex-direction:column;overflow:hidden}
 .sheet.on{display:flex}
-.sheet .grab{border:0;background:none;padding:8px 0 2px;display:grid;place-items:center}
+.sheet .grab{flex:none;border:0;background:none;padding:8px 0 6px;min-height:40px;display:grid;justify-items:center;align-content:center;gap:5px;touch-action:none;cursor:grab;color:var(--soft);font-family:inherit;font-size:12px;font-weight:700;line-height:1.2;-webkit-user-select:none;user-select:none}
+.sheet .grab span{display:inline-flex;align-items:center;gap:4px}
+.sheet .grab svg{width:12px;height:12px;transition:transform .2s}
+.sheet.min .grab svg{transform:rotate(180deg)}
+.sheet .sh-head{touch-action:none}
+.sheet.settle{transition:transform .18s ease-out}
+.sheet.min .phbig{display:none}
 .sheet .grab i{width:38px;height:5px;border-radius:3px;background:var(--line)}
 .sheet .body{overflow:auto;padding:0 16px 16px}
 .sheet.min .body .more{display:none}
@@ -193,7 +199,7 @@ main{position:relative;overflow:hidden}
       <div class="chips" id="yearsMap"></div>
       <div id="legend" aria-label="선 모양 안내"></div>
       <button class="fab" id="fabAll" aria-label="전체 여행 보기"><svg class="i"><use href="#i-target"/></svg></button>
-      <div class="sheet" id="sheet"><button class="grab" id="grab" aria-label="카드 접기"><i></i></button><div class="body" id="sheetBody"></div></div>
+      <div class="sheet" id="sheet"><button class="grab" id="grab" aria-expanded="true"><i></i><span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><em id="grabTxt" style="font-style:normal">내려서 지도 보기</em></span></button><div class="body" id="sheetBody"></div></div>
     </section>
 
 <style>
@@ -424,7 +430,7 @@ const CONFIG = {
   };
 const VERSION = '3.0 (2026-12-25)';
 // 같은 파일 하나로 두 앱: 주소에 ?m=world가 있으면 국외판(Google 지도·나라 목록), 없으면 국내판(카카오맵)
-const APP_VER = '5.0.2';                                     // 설정 탭 맨 아래에 표시(새 파일이 반영됐는지 확인용)
+const APP_VER = '5.1.0';                                     // 설정 탭 맨 아래에 표시(새 파일이 반영됐는지 확인용)
 const WORLD = new URLSearchParams(location.search).get('m') === 'world' || new URLSearchParams(String(location.hash).slice(1)).get('m') === 'world';
 const PRE = WORLD ? 'w_' : '';                                   // 앱 이름·아이콘 설정 키(국외판은 w_)
 const LS_APP = WORLD ? 'ftm_app_w' : 'ftm_app';
@@ -621,9 +627,17 @@ const KAKAO = {
   fit(points, bottomPad) {
     if (!S.map || !points.length) return;
     if (points.length === 1) { S.map.setLevel(7); S.map.setCenter(points[0]); if (bottomPad) S.map.panBy(0, bottomPad / 2); return; }
-    const b = new kakao.maps.LatLngBounds();
-    points.forEach(p => b.extend(p));
-    S.map.setBounds(b, legendOn() ? 130 : 90, 50, (bottomPad || 0) + 50, 50);   // 선 모양 안내가 있으면 위를 더 띄움
+    const el = $('#map'), W = el.clientWidth, H = el.clientHeight, pj = W && H && S.map.getProjection && S.map.getProjection();
+    if (!pj) { const b = new kakao.maps.LatLngBounds(); points.forEach(p => b.extend(p)); S.map.setBounds(b, 90, 50, (bottomPad || 0) + 50, 50); return; }
+    // 카카오 setBounds는 아래 여백이 크면(창이 떠 있을 때) 일부 장소가 창 뒤로 숨어서, 보이는 칸에 맞는 확대 단계와 중심을 직접 계산
+    const top = legendOn() ? 138 : 95, bot = (bottomPad || 0) + 45, side = 42;
+    const q = points.map(p => pj.containerPointFromCoords(p)), xs = q.map(p => p.x), ys = q.map(p => p.y);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const aw = Math.max(60, W - side * 2), ah = Math.max(60, H - top - bot), lv = S.map.getLevel();
+    const need = Math.ceil(Math.log2(Math.max((x1 - x0) / aw, (y1 - y0) / ah, 1e-6)) - 1e-6);
+    const to = Math.max(3, Math.min(14, lv + need)), f = Math.pow(2, to - lv);
+    const c = pj.coordsFromContainerPoint(new kakao.maps.Point((x0 + x1) / 2, (y0 + y1) / 2 + (H / 2 - (top + ah / 2)) * f));
+    S.map.setLevel(to); S.map.setCenter(c);
   },
   pins(list) {
     S.clu.clear();
@@ -641,7 +655,12 @@ const KAKAO = {
     o.setMap(S.map);
     return o;
   },
-  panTo(p) { S.map.panTo(p); },
+  focus(p, h) {                                            // 한 장소를 창 위쪽 보이는 칸의 가운데로
+    const pj = S.map.getProjection && S.map.getProjection(), H = $('#map').clientHeight;
+    if (!pj || !H) return S.map.panTo(p);
+    const q = pj.containerPointFromCoords(p), top = legendOn() ? 105 : 60;
+    S.map.panTo(pj.coordsFromContainerPoint(new kakao.maps.Point(q.x, q.y + H / 2 - (top + H - h) / 2)));
+  },
   relayout() { S.map.relayout(); },
   countries() {},
   // 방문 지역 색칠(2026-12-25): korea-sgg.json(시·군·구 경계)에서 다녀온 곳만 다각형으로 그림. 연도 칩을 고르면 그 해만
@@ -751,7 +770,7 @@ const GOOGLE = {
     o.setMap(S.map);
     return o;
   },
-  panTo(p) { S.map.panTo(p); },
+  focus(p, h) { S.map.setCenter(p); S.map.panBy(0, Math.round((h - (legendOn() ? 105 : 60)) / 2)); },
   relayout() {},
   // 다녀온 나라 색칠: countries.json(Natural Earth 1:110m, 공개 데이터)을 지도 Data 층에 올림
   loadShapes() {
@@ -916,7 +935,18 @@ function selectCountry(c) {
 function openSheet(html) {
   $('#sheetBody').innerHTML = html;
   $('#sheet').classList.add('on');
+  S.refit = null;                                          // openTrip·openPlace가 지도 맞추는 방법을 다시 정함
+  paintSheet();
+}
+function paintSheet() {
   $('#sheet').classList.toggle('min', S.sheetMin);
+  $('#grab').setAttribute('aria-expanded', String(!S.sheetMin));
+  $('#grabTxt').textContent = S.sheetMin ? '올려서 자세히 보기' : '내려서 지도 보기';
+}
+function setSheetMin(on) {                                  // 창을 내리면 제목만 남기고, 넓어진 지도에 동선 전체를 다시 맞춤
+  if (S.sheetMin === on) return;
+  S.sheetMin = on; paintSheet();
+  if (S.refit) S.refit();
 }
 function closeSheet() {
   $('#sheet').classList.remove('on');
@@ -1174,10 +1204,8 @@ function openTrip(t, doFit = true) {
     dc.onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; S.day = b.dataset.d; openTrip(t, true); };
     const on = dc.querySelector('.on'); if (on && S.day) on.scrollIntoView({ inline: 'center', block: 'nearest' });
   }
-  if (doFit) {
-    const h = $('#sheet').offsetHeight;
-    fit(path.length ? path : (hasPos(t) ? [LL(t.center_lat, t.center_lng)] : []), S.sheetMin ? 0 : h);
-  }
+  S.refit = () => fit(path.length ? path : (hasPos(t) ? [LL(t.center_lat, t.center_lng)] : []), $('#sheet').offsetHeight);
+  if (doFit) S.refit();
 }
 function openPlace(t, p) {
   const k = KINDS.includes(p.kind) ? p.kind : '기타';
@@ -1204,7 +1232,8 @@ function openPlace(t, p) {
   $('#sheetBody').querySelector('[data-act="photo"]').onclick = () => changePhoto(t, p);
   $('#sheet').scrollTop = 0; $('#sheetBody').scrollTop = 0;
   const eb = $('#sheetBody').querySelector('[data-act="edit"]'); if (eb) eb.onclick = () => editTrip(t);
-  if (S.map) M.panTo(LL(p.lat, p.lng));
+  S.refit = () => { if (S.map) M.focus(LL(p.lat, p.lng), $('#sheet').offsetHeight); };   // 창에 가리지 않는 곳 가운데로
+  S.refit();
   M.address(p, $('#addr'));
 }
 
@@ -1630,7 +1659,29 @@ function setTab(name) {
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
 $('#btnReload').onclick = () => S.token && load(true);
 $('#fabAll').onclick = () => { closeSheet(); if (WORLD && S.country) { S.country = ''; renderYears(); M.countries(); } renderPins(true); };
-$('#grab').onclick = () => { S.sheetMin = !S.sheetMin; $('#sheet').classList.toggle('min', S.sheetMin); };
+// 창 내리기·올리기: 막대를 누르거나, 막대·제목 부분을 위아래로 끌기
+{
+  const sh = $('#sheet'); let y0 = null, dy = 0, moved = false;
+  const end = ok => {
+    if (y0 === null) return;
+    y0 = null; sh.classList.add('settle'); sh.style.transform = '';
+    setTimeout(() => sh.classList.remove('settle'), 200);
+    if (ok && !S.sheetMin && dy > 40) setSheetMin(true); else if (ok && S.sheetMin && dy < -25) setSheetMin(false);
+  };
+  sh.addEventListener('pointerdown', e => {
+    moved = false;
+    if (e.button || !e.target.closest('#grab, .sh-head') || e.target.closest('.x')) return;
+    y0 = e.clientY; dy = 0;
+  });
+  window.addEventListener('pointermove', e => {
+    if (y0 === null) return;
+    dy = e.clientY - y0; if (Math.abs(dy) > 6) moved = true;
+    if (moved) sh.style.transform = `translateY(${S.sheetMin ? Math.max(-24, Math.min(12, dy)) : Math.max(-12, dy)}px)`;
+  });
+  window.addEventListener('pointerup', () => end(true));
+  window.addEventListener('pointercancel', () => end(false));
+  $('#grab').onclick = () => { if (moved) { moved = false; return; } setSheetMin(!S.sheetMin); };
+}
 $('#cnBtn').onclick = () => {
   const { t, k } = readLink($('#cnIn').value);
   if (!t) return toast('링크나 토큰을 넣어 주세요');
