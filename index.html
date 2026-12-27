@@ -306,6 +306,19 @@ main{position:relative;overflow:hidden}
 .rc a.sp div{flex:1}.rc a.sp b{display:block;font-size:14.5px;line-height:1.35}.rc a.sp small{color:var(--soft);font-size:12.5px}
 .rc a.sp>svg{width:16px;height:16px;transform:rotate(180deg);color:var(--soft)}
 .rc h4{margin:14px 0 6px;font-size:13px;color:var(--soft)}
+/* 언제 갈까 */
+.wh{background:var(--tint);border-radius:14px;padding:12px 13px;margin:0 0 12px}
+.wh .t{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;line-height:1.5}
+.wh .t b{flex:none;border-radius:9px;padding:3px 9px;font-size:13px;background:var(--ink);color:var(--card)}
+.wh .bars{display:flex;align-items:flex-end;gap:2px;height:46px;margin:12px 0 4px}
+.wh .bars i{flex:1;border-radius:3px 3px 0 0;background:var(--soft);opacity:.42}
+.wh .bars i.off{background:var(--acc);opacity:1}
+.wh .ax{display:flex;justify-content:space-between;font-size:11.5px;color:var(--soft)}
+.wh .ax em{font-style:normal;display:inline-flex;align-items:center;gap:4px}.wh .ax em::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--acc)}
+.wh .d{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding-top:8px;margin-top:8px;border-top:1px solid var(--line)}
+.wh .d span:first-child{color:var(--soft)}.wh .d span:last-child{text-align:right;font-weight:600}.wh .d small{font-weight:500;color:var(--soft);font-size:12.5px}
+.rc-hol{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 13px;margin:0 0 12px;font-size:13.5px}
+.rc-hol svg{color:var(--acc);width:18px;height:18px}
 .rc-src{color:var(--soft);font-size:12.5px;text-align:center;margin:14px 6px 0;line-height:1.6}
 </style>
 <style>
@@ -458,7 +471,7 @@ const CONFIG = {
 };
 const VERSION = '3.0 (2026-12-25)';
 // 같은 파일 하나로 두 앱: 주소에 ?m=world가 있으면 국외판(Google 지도·나라 목록), 없으면 국내판(카카오맵)
-const APP_VER = '6.0.0';                                     // 설정 탭 맨 아래에 표시(새 파일이 반영됐는지 확인용)
+const APP_VER = '6.1.0';                                     // 설정 탭 맨 아래에 표시(새 파일이 반영됐는지 확인용)
 const WORLD = new URLSearchParams(location.search).get('m') === 'world' || new URLSearchParams(String(location.hash).slice(1)).get('m') === 'world';
 const PRE = WORLD ? 'w_' : '';                                   // 앱 이름·아이콘 설정 키(국외판은 w_)
 const LS_APP = WORLD ? 'ftm_app_w' : 'ftm_app';
@@ -1319,7 +1332,8 @@ function visitedSgg(list) {                                // {code: {f, trips, 
 /* ---------- 추천 탭 (2026-12-27): 안 가본 시·군·구 추천. 판별·순위는 여기서, 관광지·축제·이유는 서버(관광공사 API·AI) ---------- */
 const RTH = { NA: '자연', HS: '역사', VE: '문화', EX: '체험', LS: '레저' };
 const RDIST = [['', '거리 전체', 0, 9999], ['a', '100km 안', 0, 100], ['b', '100~200km', 100, 200], ['c', '200km 넘게', 200, 9999]];
-const R = { base: null, theme: '', dist: '', page: 0, detail: {}, err: '', busy: false };
+const RWHEN = [['', '언제든'], ['we', '주말에 갈 곳'], ['wd', '평일에 갈 곳']];
+const R = { base: null, theme: '', when: '', whenData: {}, dist: '', page: 0, detail: {}, err: '', busy: false };
 function openReco() {
   renderReco();
   if (R.base || R.busy) return;
@@ -1340,7 +1354,11 @@ function recoPool() {                                       // 안 가본 지역
     const sum = Object.values(r.n).reduce((a, b) => a + b, 0);
     const x = g[c.id] || (g[c.id] = Object.assign(c, { n: {}, top: -1, keys: [] }));
     Object.keys(RTH).forEach(t => { x.n[t] = (x.n[t] || 0) + (r.n[t] || 0); });
-    x.keys.push(r.k); if (sum > x.top) { x.top = sum; x.k = r.k; x.km = r.km; }
+    x.keys.push(r.k); if (sum > x.top) {
+      x.top = sum; x.k = r.k; x.km = r.km; x.alt = f.properties.c;
+      const w = R.base.weekend || {}, [a, b] = r.k.split('-');
+      x.we = w[a.length === 5 ? a : a + b] || w[f.properties.c] || 0;   // 외지인 방문: 주말 하루 ÷ 평일 하루
+    }
   });
   return Object.values(g).filter(x => x.km >= 20).map(x => Object.assign(x, { fest: R.base.fest.filter(f => x.keys.includes(f.k)).sort((a, b) => a.s.localeCompare(b.s)) }));
 }
@@ -1358,14 +1376,53 @@ function recoRank(pool) {
   const [, , lo, hi] = RDIST.find(d => d[0] === R.dist), T = Object.keys(RTH), w = recoTaste(), mx = {};
   T.forEach(t => { mx[t] = Math.log1p(Math.max(1, ...pool.map(x => x.n[t]))); });
   const wAll = T.reduce((a, t) => a + w[t], 0), soon = x => x.fest.length ? 1 : 0;
+  const wes = Object.values(R.base.weekend || {}).sort((a, b) => a - b), weMed = wes[Math.floor(wes.length / 2)] || 0;
   const list = pool.filter(x => x.km >= lo && x.km < hi && (R.theme === 'FE' ? x.fest.length : !R.theme || x.n[R.theme])).map(x => {
     const tot = T.reduce((a, t) => a + x.n[t], 0) || 1, lv = t => Math.log1p(x.n[t]) / mx[t], all = T.reduce((a, t) => a + w[t] * lv(t), 0) / wAll;
     const v = R.theme === 'FE' ? .6 * Math.min(1, x.fest.length / 4) + .4 * all : R.theme ? .7 * lv(R.theme) + .3 * x.n[R.theme] / tot : all;
-    return { x, v: v + (R.theme === 'FE' ? 0 : .06 * soon(x)) + .12 * (1 - Math.min(1, x.km / 400)) };
+    const lean = R.when && x.we && weMed ? Math.max(-1, Math.min(1, (x.we / weMed - 1) * 2)) * (R.when === 'we' ? -.25 : .25) : 0;   // 주말: 덜 몰리는 곳 / 평일: 주말에 몰려서 평일이 나은 곳
+    return { x, v: v + lean + (R.theme === 'FE' ? 0 : .06 * soon(x)) + .12 * (1 - Math.min(1, x.km / 400)) };
   }).sort((a, b) => b.v - a.v).map(o => o.x);
   const out = [];                                          // 한 번에 보여 줄 4곳은 되도록 서로 다른 시·도
   while (list.length) { const used = new Set(); for (let i = 0; i < 4 && list.length; i++) { let j = list.findIndex(x => !used.has(x.s)); if (j < 0) j = 0; const x = list.splice(j, 1)[0]; used.add(x.s); out.push(x); } }
   return out;
+}
+/* 언제 갈까: 30일 예상 혼잡도에서 평일과 주말·공휴일 평균을 비교. 1.25배 이상 차이면 평일 추천, 1.1배 이하면 주말도 괜찮음 */
+const isOff = d => { const w = new Date(d + 'T12:00:00Z').getUTCDay(); return w === 0 || w === 6 || !!(R.base.holidays || {})[d]; };
+const mdw = d => `${Number(d.slice(5, 7))}.${Number(d.slice(8, 10))}(${'일월화수목금토'[new Date(d + 'T12:00:00Z').getUTCDay()]})`;
+function whenHtml(x) {
+  const w = R.whenData[x.k];
+  if (w === undefined || w === null) return '<div class="wh"><div class="t">언제 가면 좋을지 살펴보는 중이에요…</div></div>';
+  const wx = (w && w.wx) || {}, all = (w && w.crowd && w.crowd.days) || [];
+  const inFest = d => R.theme !== 'FE' || x.fest.some(f => d >= f.s && d <= f.e), days = all.filter(v => inFest(v[0]));   // 축제 테마는 축제 기간만 봄
+  const avg = a => a.length ? a.reduce((s, v) => s + v[1], 0) / a.length : 0, off = days.filter(v => isOff(v[0])), wk = days.filter(v => !isOff(v[0]));
+  const wxTxt = d => { const y = wx[d]; return y ? `${y.s}${y.p != null ? ` ${y.p}%` : ''}${y.hi != null ? ` · ${y.lo}~${y.hi}°` : ''}` : '날씨 예보 전'; };
+  // 덜 붐비는 날. 실내가 많은 문화 테마가 아니면 비·눈 확률 60% 이상인 날은 뒤로 미룸
+  const best = a => a.slice().sort((p, q) => cost(p) - cost(q) || (p[0] < q[0] ? -1 : 1))[0], cost = v => v[1] + (R.theme !== 'VE' && wx[v[0]] && wx[v[0]].p >= 60 ? 30 : 0);
+  const row = (n, v) => v ? `<div class="d"><span>덜 붐비는 ${n}</span><span>${mdw(v[0])}${(R.base.holidays || {})[v[0]] ? ' ' + esc(R.base.holidays[v[0]]) : ''}<br><small>${esc(wxTxt(v[0]))}</small></span></div>` : '';
+  if (off.length && wk.length && avg(wk) > 0) {
+    const a = avg(wk), b = avg(off), k = b / a, tag = k >= 1.25 ? '평일 추천' : k <= 1.1 ? '주말도 괜찮음' : '주말은 조금 붐빔', mx = Math.max(1, ...days.map(v => v[1]));
+    const rows = [row('평일', best(wk)), row('주말·공휴일', best(off))]; if (R.when === 'we') rows.reverse();
+    return `<div class="wh"><div class="t"><b>${tag}</b><span>예상 혼잡도 평일 ${Math.round(a)}, 주말·공휴일 ${Math.round(b)}</span></div>
+      <div class="bars" role="img" aria-label="${esc(mdw(days[0][0]))}부터 ${esc(mdw(days[days.length - 1][0]))}까지 날짜별 예상 혼잡도. 평일 평균 ${Math.round(a)}, 주말과 공휴일 평균 ${Math.round(b)}">${days.map(v => `<i class="${isOff(v[0]) ? 'off' : ''}" style="height:${Math.max(4, v[1] / mx * 100)}%" title="${esc(mdw(v[0]))} ${Math.round(v[1])}"></i>`).join('')}</div>
+      <div class="ax"><span>${mdw(days[0][0])}</span><em>주말·공휴일</em><span>${mdw(days[days.length - 1][0])}</span></div>${rows.join('')}</div>`;
+  }
+  const one = days.length ? row('날', best(days)) : '';
+  const near = Object.keys(wx).sort().filter(d => isOff(d) && inFest(d)).slice(0, 2).map(d => `<div class="d"><span>${mdw(d)}</span><span><small>${esc(wxTxt(d))}</small></span></div>`).join('');
+  const wes = Object.values(R.base.weekend || {}).sort((a, b) => a - b), med = wes[Math.floor(wes.length / 2)];
+  if (one) return `<div class="wh"><div class="t"><span>${R.theme === 'FE' ? '축제 기간' : '앞으로 한 달'} 예상 혼잡도로 골랐어요</span></div>${one}</div>`;
+  if (x.we && med) return `<div class="wh"><div class="t"><b>${x.we >= med * 1.15 ? '평일 추천' : x.we <= med * .9 ? '주말도 괜찮음' : '주말은 조금 붐빔'}</b><span>지난 방문자는 주말이 평일의 ${x.we.toFixed(1)}배(전국 중간값 ${med.toFixed(1)}배)</span></div>${near}</div>`;
+  return near ? `<div class="wh"><div class="t"><span>혼잡도 자료가 없는 지역이라 주말 날씨만 보여 드려요</span></div>${near}</div>` : '';
+}
+function nextHoliday() {                                    // 100일 안의 3일 이상 연휴, 없으면 가장 가까운 공휴일
+  const h = R.base.holidays || {}, ks = Object.keys(h).sort(), add = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+  if (!R.base.today || !ks.length) return '';
+  for (const k of ks) {
+    let a = k, b = k; while (isOff(add(a, -1))) a = add(a, -1); while (isOff(add(b, 1))) b = add(b, 1);
+    const n = Math.round((new Date(b) - new Date(a)) / 864e5) + 1;
+    if (n >= 3 && b >= R.base.today) return `<b>다음 연휴</b> ${mdw(a)} ~ ${mdw(b)} · ${[...new Set(ks.filter(d => d >= a && d <= b).map(d => h[d]))].slice(0, 2).map(esc).join(', ')}`;
+  }
+  return `<b>다음 공휴일</b> ${mdw(ks[0])} ${esc(h[ks[0]])}`;
 }
 const bgUrl = u => /^https:\/\/[^\s"'()<>\\]+$/.test(String(u || '')) ? `background-image:url('${u}')` : '';
 const kmapUrl = p => `https://map.kakao.com/link/map/${encodeURIComponent(String(p.name || p.title).replace(/[,/]/g, ' '))},${Number(p.lat)},${Number(p.lng)}`;
@@ -1388,6 +1445,7 @@ function renderReco() {
     const d = R.detail[dk(x)], ok = d && d.spots, sp = ok ? d.spots : [], md = s => `${Number(s.slice(5, 7))}.${Number(s.slice(8, 10))}`;
     return `<article class="rc"><div class="ph" style="${bgUrl(sp[0] && sp[0].img)}"><div><h3>${esc(x.name)}</h3><small>${R.base.home ? '집' : '서울시청'}에서 직선 약 ${x.km}km</small></div></div>
       <div class="in"><div class="cnt">${Object.keys(RTH).filter(t => x.n[t]).sort((a, b) => x.n[b] - x.n[a]).slice(0, 4).map(t => `<span>${RTH[t]} ${x.n[t]}곳</span>`).join('')}</div>
+      ${R.base.today ? whenHtml(x) : ''}
       ${!d ? '<div class="wait">대표 관광지를 고르고 있어요…</div>' : d === 'err' ? '<div class="wait">관광지를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>' : `
       ${d.reason ? `<p class="why">${esc(d.reason)}</p>` : ''}
       ${sp.map(p => `<a class="sp" href="${esc(kmapUrl(p))}" target="_blank" rel="noopener"><i style="${bgUrl(p.img)}"></i><div><b>${esc(p.name)}</b><small>${esc(RTH[p.c] || '')}</small></div>${ic('i-back')}</a>`).join('') || '<div class="wait">사진이 있는 관광지가 아직 없어요.</div>'}`}
@@ -1395,14 +1453,24 @@ function renderReco() {
       </div></article>`;
   };
   const chips = (id, items, cur) => `<div class="row-chips" id="${id}">${items.map(([v, n]) => `<button class="chip${v === cur ? ' on' : ''}" data-v="${v}">${n}</button>`).join('')}</div>`;
-  const sc = ['rcTheme', 'rcDist'].map(id => $('#' + id) ? $('#' + id).scrollLeft : 0);
+  const hol = nextHoliday(), hasWe = Object.keys(R.base.weekend || {}).length;
+  const sc = ['rcTheme', 'rcDist', 'rcWhen'].map(id => $('#' + id) ? $('#' + id).scrollLeft : 0);
   el.innerHTML = `<div class="rc-h"><h2>다음엔 여기 어때요?</h2><p>아직 안 가본 시·군·구 ${pool.length}곳 가운데 골랐어요</p></div>
-    ${chips('rcTheme', [['', '전체'], ...Object.entries(RTH), ['FE', '축제']], R.theme)}${chips('rcDist', RDIST, R.dist)}
+    ${chips('rcTheme', [['', '전체'], ...Object.entries(RTH), ['FE', '축제']], R.theme)}${chips('rcDist', RDIST, R.dist)}${hasWe ? chips('rcWhen', RWHEN, R.when) : ''}
+    ${hol ? `<div class="rc-hol">${ic('i-cal')}<span>${hol}</span></div>` : ''}
     ${now.map(card).join('') || '<div class="empty"><h3>조건에 맞는 곳이 없어요</h3><p>테마나 거리를 바꿔 보세요.</p></div>'}
     ${pages > 1 ? `<button class="btn" id="rcMore" style="width:100%">${ic('i-refresh')}다른 곳 보기 (${R.page + 1}/${pages})</button>` : ''}
-    <p class="rc-src">관광지·축제·사진: 한국관광공사 (지역 자료 ${esc(dot(R.base.updated))} 기준)<br>추천 이유는 AI가 썼어요. 가기 전에 운영 여부를 확인하세요.</p>`;
-  ['rcTheme', 'rcDist'].forEach((id, i) => { $('#' + id).scrollLeft = sc[i]; $('#' + id).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; R[i ? 'dist' : 'theme'] = b.dataset.v; R.page = 0; renderReco(); }; });
+    <p class="rc-src">관광지·축제·사진: 한국관광공사 (지역 자료 ${esc(dot(R.base.updated))} 기준)${R.base.today ? '<br>혼잡도: 한국관광공사 예측(관광지마다 가장 붐빌 때 100)의 지역 평균 · 날씨: 기상청' : ''}<br>추천 이유는 AI가 썼어요. 가기 전에 운영 여부를 확인하세요.</p>`;
+  ['rcTheme', 'rcDist', 'rcWhen'].forEach((id, i) => { if (!$('#' + id)) return; $('#' + id).scrollLeft = sc[i]; $('#' + id).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; R[['theme', 'dist', 'when'][i]] = b.dataset.v; R.page = 0; renderReco(); }; });
   if ($('#rcMore')) $('#rcMore').onclick = () => { R.page++; renderReco(); $('#v-reco').scrollTop = 0; };
+  const ww = R.base.today ? now.filter(x => !(x.k in R.whenData)) : [];   // 혼잡도·날씨는 따로 불러와 카드가 먼저 보이게
+  if (ww.length) {
+    ww.forEach(x => { R.whenData[x.k] = null; });
+    apiGet({ action: 'recoWhen', token: S.token, keys: ww.map(x => x.k).join(','), alt: ww.map(x => x.alt).join(',') })
+      .then(r => ww.forEach(x => { R.whenData[x.k] = (r.when && r.when[x.k]) || false; }))
+      .catch(() => ww.forEach(x => { R.whenData[x.k] = false; }))
+      .finally(() => { if (S.tab === 'reco') renderReco(); ww.forEach(x => { if (R.whenData[x.k] === false) delete R.whenData[x.k]; }); });
+  }
   const want = now.filter(x => !(dk(x) in R.detail));
   if (want.length) {
     const ks = want.map(dk);
