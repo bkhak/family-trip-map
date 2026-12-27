@@ -319,6 +319,25 @@ main{position:relative;overflow:hidden}
 .wh .d span:first-child{color:var(--soft)}.wh .d span:last-child{text-align:right;font-weight:600}.wh .d small{font-weight:500;color:var(--soft);font-size:12.5px}
 .rc-hol{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 13px;margin:0 0 12px;font-size:13.5px}
 .rc-hol svg{color:var(--acc);width:18px;height:18px}
+/* 가고 싶은 곳·코스 */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 14px}
+.seg button{border:0;background:none;border-radius:10px;min-height:40px;font-weight:700;font-size:14.5px;color:var(--soft)}
+.seg button.on{background:var(--ink);color:var(--card)}
+.spw{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}
+.spw a.sp{flex:1;display:flex;align-items:center;gap:11px;padding:8px 0;color:inherit;text-decoration:none;min-height:60px;border-top:0}
+.spw a.sp i{flex:none;width:46px;height:46px;border-radius:12px;background:var(--tint) center/cover no-repeat;display:grid;place-items:center;color:var(--soft)}
+.spw a.sp div{flex:1}.spw a.sp b{display:block;font-size:14.5px;line-height:1.35}.spw a.sp small{color:var(--soft);font-size:12.5px}.spw a.sp small b.done{display:inline;font-size:12.5px;color:#16a37b}
+.hb{flex:none;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--soft);margin-right:-8px}
+.hb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.hb.on{color:#e0457b}.hb.on svg{fill:currentColor}.hb.rm svg{width:17px;height:17px}
+.rc .wt{margin:0 0 10px;font-size:19px;letter-spacing:-.02em}
+.crs{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border:0;background:var(--tint);border-radius:14px;padding:11px 13px;margin:0 0 10px;min-height:56px}
+.crs span{flex:1}.crs b{display:block;font-size:14.5px;line-height:1.35}.crs small{color:var(--soft);font-size:12.5px}.crs>svg:first-child{color:var(--acc)}.crs>svg:last-child{width:16px;height:16px;transform:rotate(180deg);color:var(--soft)}
+.cday{margin:0 0 18px}.cday h4{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font-size:16px}.cday h4::before{content:'';width:11px;height:11px;border-radius:50%;background:var(--c)}.cday h4 small{margin-left:auto;color:var(--soft);font-weight:600;font-size:12.5px}
+.cday .cw,.cday .ct{margin:0 0 8px;font-size:14px;line-height:1.6}.cday .cw{color:var(--soft);font-size:13px}
+.lg{font-size:12px;color:var(--soft);padding:3px 0 3px 58px;border-top:1px solid var(--line)}.lg+div .spw{border-top:0}
+.alt{font-size:12.5px;color:var(--soft);padding:0 0 9px 57px;line-height:1.9}.alt a{color:var(--ink);margin-left:8px;text-underline-offset:3px}
+.stop2.cr svg.i{width:14px;height:14px}
 .rc-src{color:var(--soft);font-size:12.5px;text-align:center;margin:14px 6px 0;line-height:1.6}
 </style>
 <style>
@@ -471,7 +490,7 @@ const CONFIG = {
 };
 const VERSION = '3.0 (2026-12-25)';
 // 같은 파일 하나로 두 앱: 주소에 ?m=world가 있으면 국외판(Google 지도·나라 목록), 없으면 국내판(카카오맵)
-const APP_VER = '6.1.0';                                     // 설정 탭 맨 아래에 표시(새 파일이 반영됐는지 확인용)
+const APP_VER = '6.2.0';                                     // 설정 탭 맨 아래에 표시(새 파일이 반영됐는지 확인용)
 const WORLD = new URLSearchParams(location.search).get('m') === 'world' || new URLSearchParams(String(location.hash).slice(1)).get('m') === 'world';
 const PRE = WORLD ? 'w_' : '';                                   // 앱 이름·아이콘 설정 키(국외판은 w_)
 const LS_APP = WORLD ? 'ftm_app_w' : 'ftm_app';
@@ -939,6 +958,7 @@ function pinEl(t, sel) {
 }
 function renderPins(doFit) {
   if (!S.map) return;
+  if (S.course) return M.pins([]);                          // 코스를 보는 동안은 여행 핀을 숨김
   const list = mapTrips().filter(hasPos);
   M.pins(list);
   if (!doFit) return;
@@ -948,7 +968,7 @@ function renderPins(doFit) {
 function clearRoute() {
   (S.route || []).forEach(o => o.setMap(null));
   S.stops.forEach(o => o.setMap(null));
-  S.route = []; S.stops = [];
+  S.route = []; S.stops = []; S.course = null;
   routeLegend([]);
 }
 
@@ -991,7 +1011,7 @@ function setSheetMin(on) {                                  // 창을 내리면 
 }
 function closeSheet() {
   $('#sheet').classList.remove('on');
-  clearRoute();
+  const cr = S.course; clearRoute(); if (cr) renderPins(false);
   if (S.current) { S.current = null; renderPins(false); }
 }
 function albumBtn(t, label) {
@@ -1333,7 +1353,7 @@ function visitedSgg(list) {                                // {code: {f, trips, 
 const RTH = { NA: '자연', HS: '역사', VE: '문화', EX: '체험', LS: '레저' };
 const RDIST = [['', '거리 전체', 0, 9999], ['a', '100km 안', 0, 100], ['b', '100~200km', 100, 200], ['c', '200km 넘게', 200, 9999]];
 const RWHEN = [['', '언제든'], ['we', '주말에 갈 곳'], ['wd', '평일에 갈 곳']];
-const R = { base: null, theme: '', when: '', whenData: {}, dist: '', page: 0, detail: {}, err: '', busy: false };
+const R = { view: '', base: null, theme: '', when: '', whenData: {}, dist: '', page: 0, detail: {}, err: '', busy: false };
 function openReco() {
   renderReco();
   if (R.base || R.busy) return;
@@ -1425,9 +1445,11 @@ function nextHoliday() {                                    // 100일 안의 3�
   return `<b>다음 공휴일</b> ${mdw(ks[0])} ${esc(h[ks[0]])}`;
 }
 const bgUrl = u => /^https:\/\/[^\s"'()<>\\]+$/.test(String(u || '')) ? `background-image:url('${u}')` : '';
-const kmapUrl = p => `https://map.kakao.com/link/map/${encodeURIComponent(String(p.name || p.title).replace(/[,/]/g, ' '))},${Number(p.lat)},${Number(p.lng)}`;
+const nmapUrl = q => 'https://map.naver.com/p/search/' + encodeURIComponent(String(q || '').replace(/\[[^\]]*\]|\([^)]*\)|\{[^}]*\}/g, ' ').replace(/[\/?#%\\]/g, ' ').replace(/\s+/g, ' ').trim());
+// 관광지는 '시·군 + 이름', 축제는 지도에 이름이 없는 일이 많아 열리는 곳 주소로 찾음(주소가 없으면 이름)
 function renderReco() {
   const el = $('#recoBody'); if (!el || WORLD) return;
+  if (R.view === 'wish' && S.data) return renderWish(el);
   if (!R.base) {
     const msg = { key: ['추천을 켜려면 키가 필요해요', "Apps Script 스크립트 속성 DATA_GO_KEY에 공공데이터포털 인증키를 넣고 setupReco를 한 번 실행하세요."],
       setup: ['추천 자료를 먼저 받아야 해요', 'Apps Script 편집기에서 setupReco를 한 번 실행하세요. 1~3분 걸려요.'],
@@ -1448,20 +1470,23 @@ function renderReco() {
       ${R.base.today ? whenHtml(x) : ''}
       ${!d ? '<div class="wait">대표 관광지를 고르고 있어요…</div>' : d === 'err' ? '<div class="wait">관광지를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>' : `
       ${d.reason ? `<p class="why">${esc(d.reason)}</p>` : ''}
-      ${sp.map(p => `<a class="sp" href="${esc(kmapUrl(p))}" target="_blank" rel="noopener"><i style="${bgUrl(p.img)}"></i><div><b>${esc(p.name)}</b><small>${esc(RTH[p.c] || '')}</small></div>${ic('i-back')}</a>`).join('') || '<div class="wait">사진이 있는 관광지가 아직 없어요.</div>'}`}
-      ${x.fest.length ? `<h4>열리는 축제·행사${x.fest.length > 3 ? ` ${x.fest.length}건 중 3건` : ''}</h4>${x.fest.slice(0, 3).map(f => `<a class="sp" href="${esc(kmapUrl(f))}" target="_blank" rel="noopener"><i style="${bgUrl(f.img)}">${f.img ? '' : ic('i-cal')}</i><div><b>${esc(f.title)}</b><small>${f.s === f.e ? md(f.s) : `${md(f.s)} ~ ${md(f.e)}`}</small></div>${ic('i-back')}</a>`).join('')}` : ''}
+      ${sp.map(p => spRow(nmapUrl(x.name + ' ' + p.name), p.img, 'k-관광지', p.name, esc(RTH[p.c] || ''), heart(x, { type: 'spot', name: p.name, c: p.c, lat: p.lat, lng: p.lng, img: p.img }))).join('') || '<div class="wait">사진이 있는 관광지가 아직 없어요.</div>'}`}
+      ${x.fest.length ? `<h4>열리는 축제·행사${x.fest.length > 3 ? ` ${x.fest.length}건 중 3건` : ''}</h4>${x.fest.slice(0, 3).map(f => spRow(nmapUrl(f.addr || x.name + ' ' + f.title), f.img, 'i-cal', f.title, f.s === f.e ? md(f.s) : `${md(f.s)} ~ ${md(f.e)}`, heart(x, { type: 'fest', name: f.title, lat: f.lat, lng: f.lng, img: f.img, addr: f.addr, start: f.s, end: f.e }))).join('')}` : ''}
+      ${mkBtn(x)}
       </div></article>`;
   };
   const chips = (id, items, cur) => `<div class="row-chips" id="${id}">${items.map(([v, n]) => `<button class="chip${v === cur ? ' on' : ''}" data-v="${v}">${n}</button>`).join('')}</div>`;
   const hol = nextHoliday(), hasWe = Object.keys(R.base.weekend || {}).length;
   const sc = ['rcTheme', 'rcDist', 'rcWhen'].map(id => $('#' + id) ? $('#' + id).scrollLeft : 0);
-  el.innerHTML = `<div class="rc-h"><h2>다음엔 여기 어때요?</h2><p>아직 안 가본 시·군·구 ${pool.length}곳 가운데 골랐어요</p></div>
+  WREG = [];
+  el.innerHTML = `${recoSeg()}<div class="rc-h"><h2>다음엔 여기 어때요?</h2><p>아직 안 가본 시·군·구 ${pool.length}곳 가운데 골랐어요</p></div>
     ${chips('rcTheme', [['', '전체'], ...Object.entries(RTH), ['FE', '축제']], R.theme)}${chips('rcDist', RDIST, R.dist)}${hasWe ? chips('rcWhen', RWHEN, R.when) : ''}
     ${hol ? `<div class="rc-hol">${ic('i-cal')}<span>${hol}</span></div>` : ''}
     ${now.map(card).join('') || '<div class="empty"><h3>조건에 맞는 곳이 없어요</h3><p>테마나 거리를 바꿔 보세요.</p></div>'}
     ${pages > 1 ? `<button class="btn" id="rcMore" style="width:100%">${ic('i-refresh')}다른 곳 보기 (${R.page + 1}/${pages})</button>` : ''}
     <p class="rc-src">관광지·축제·사진: 한국관광공사 (지역 자료 ${esc(dot(R.base.updated))} 기준)${R.base.today ? '<br>혼잡도: 한국관광공사 예측(관광지마다 가장 붐빌 때 100)의 지역 평균 · 날씨: 기상청' : ''}<br>추천 이유는 AI가 썼어요. 가기 전에 운영 여부를 확인하세요.</p>`;
   ['rcTheme', 'rcDist', 'rcWhen'].forEach((id, i) => { if (!$('#' + id)) return; $('#' + id).scrollLeft = sc[i]; $('#' + id).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; R[['theme', 'dist', 'when'][i]] = b.dataset.v; R.page = 0; renderReco(); }; });
+  bindReco(el);
   if ($('#rcMore')) $('#rcMore').onclick = () => { R.page++; renderReco(); $('#v-reco').scrollTop = 0; };
   const ww = R.base.today ? now.filter(x => !(x.k in R.whenData)) : [];   // 혼잡도·날씨는 따로 불러와 카드가 먼저 보이게
   if (ww.length) {
@@ -1480,6 +1505,140 @@ function renderReco() {
       .catch(() => ks.forEach(k => { R.detail[k] = 'err'; }))
       .finally(() => { if (S.tab === 'reco') renderReco(); ks.forEach(k => { if (R.detail[k] === 'err') delete R.detail[k]; }); });
   }
+}
+
+/* ---------- 가고 싶은 곳·코스 (2026-12-28) ---------- */
+const wishes = () => ((S.data && S.data.wishes) || []).filter(w => w.wish_id), courses = () => ((S.data && S.data.courses) || []).filter(c => c.course_id);
+const findWish = (rid, name) => wishes().find(w => w.region_id === rid && w.name === String(name).trim().slice(0, 60));
+let WREG = [];                                              // 화면에 그린 단추 번호 → 담을 내용
+function heart(x, o) {
+  const i = WREG.push(Object.assign({ region_id: x.id, region: x.name, region_key: x.k }, o)) - 1, on = !!findWish(x.id, o.name);
+  return `<button class="hb${on ? ' on' : ''}" data-h="${i}" aria-pressed="${on}" aria-label="${esc(o.name)} ${on ? '가고 싶은 곳에서 빼기' : '가고 싶은 곳에 담기'}"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/></svg></button>`;
+}
+const spRow = (href, img, icon, title, sub, btn) => `<div class="spw"><a class="sp" href="${esc(href)}" target="_blank" rel="noopener"><i style="${bgUrl(img)}">${img ? '' : ic(icon)}</i><div><b>${esc(title)}</b><small>${sub}</small></div></a>${btn || ''}</div>`;
+function toggleWish(o) {
+  needEdit(async () => {
+    const had = findWish(o.region_id, o.name), list = S.data.wishes || (S.data.wishes = []);
+    const tmp = Object.assign({}, o, { wish_id: 'tmp' + Date.now() });
+    if (had && String(had.wish_id).startsWith('tmp')) return;   // 아직 저장 중
+    if (had) list.splice(list.indexOf(had), 1); else list.push(tmp);
+    renderReco();
+    const back = msg => { if (had) list.push(had); else list.splice(list.indexOf(tmp), 1); renderReco(); toast(msg); };
+    try {
+      const r = await apiPost(had ? 'deleteWish' : 'addWish', had ? { wish_id: had.wish_id } : o);
+      if (r.error) return back(r.error === 'unknown action' ? 'Code.gs를 새 버전으로 배포해 주세요' : r.error === 'unauthorized' ? '편집 키가 맞지 않아요. 설정에서 다시 넣어 주세요.' : r.error);
+      if (!had) { const cur = S.data.wishes || (S.data.wishes = []), i = cur.indexOf(tmp); if (i >= 0) cur[i] = r.wish; else if (!findWish(o.region_id, o.name)) cur.push(r.wish); }
+      toast(had ? '가고 싶은 곳에서 뺐어요' : '가고 싶은 곳에 담았어요');
+    } catch (e) { back('저장하지 못했어요. 연결을 확인하세요.'); }
+  });
+}
+function recoSeg() {
+  const n = wishes().length;
+  return `<div class="seg" id="rcSeg"><button data-s="" class="${R.view ? '' : 'on'}">추천</button><button data-s="wish" class="${R.view ? 'on' : ''}">가고 싶은 곳${n ? ` ${n}` : ''}</button></div>`;
+}
+function bindReco(el) {
+  $('#rcSeg').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; R.view = b.dataset.s; renderReco(); $('#v-reco').scrollTop = 0; };
+  el.querySelectorAll('[data-h]').forEach(b => { b.onclick = () => toggleWish(WREG[b.dataset.h]); });
+  el.querySelectorAll('[data-mk]').forEach(b => { b.onclick = () => courseModal(WREG[b.dataset.mk]); });
+  el.querySelectorAll('[data-cs]').forEach(b => { b.onclick = () => openCourse(courses().find(c => c.course_id === b.dataset.cs)); });
+}
+const mdOnly = s => `${Number(String(s).slice(5, 7))}.${Number(String(s).slice(8, 10))}`;
+const dowOf = d => '일월화수목금토'[new Date(d + 'T12:00:00Z').getUTCDay()];
+const addD = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+const todayKst = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+const mkBtn = (x, cls) => `<button class="btn ${cls || ''}" data-mk="${WREG.push({ region_id: x.id, region: x.name, region_key: x.k }) - 1}" style="width:100%;margin-top:12px">${ic('i-route')}1박 2일 코스 만들기</button>`;
+function renderWish(el) {
+  const g = {}, kr = new Set(((S.data && S.data.allTrips) || []).filter(t => t.region !== '국외').map(t => t.trip_id)), today = todayKst();
+  const been = ((S.data && S.data.allPlaces) || []).filter(p => kr.has(p.trip_id));
+  const at = o => g[o.region_id] || (g[o.region_id] = { id: o.region_id, name: o.region, k: o.region_key, w: [], c: [] });
+  wishes().forEach(w => at(w).w.push(w)); courses().forEach(c => at(c).c.push(c));
+  WREG = [];
+  const row = (x, w) => {
+    const ft = w.type === 'fest', done = ft ? ymd(w.end) < today : been.some(p => KM({ lat: +p.lat, lng: +p.lng }, { lat: +w.lat, lng: +w.lng }) < .4 && ymd(p.arrive) >= ymd(w.created_at));
+    return spRow(nmapUrl(ft && w.addr ? w.addr : w.region + ' ' + w.name), w.img, ft ? 'i-cal' : 'k-관광지', w.name,
+      (ft ? `축제 ${mdOnly(w.start)} ~ ${mdOnly(w.end)}` : esc(RTH[w.c] || '관광지')) + (done ? ` · <b class="done">${ft ? '끝났어요' : '다녀왔어요'}</b>` : '') + (w.member ? ` · ${esc(w.member)}` : ''), heart(x, w));
+  };
+  const cards = Object.values(g).sort((a, b) => b.w.length - a.w.length || a.name.localeCompare(b.name)).map(x => `<article class="rc"><div class="in"><h3 class="wt">${esc(x.name)}</h3>
+    ${x.c.map(c => `<button class="crs" data-cs="${esc(c.course_id)}">${ic('i-route')}<span><b>${esc(c.title)}</b><small>${c.start_date ? `${mdOnly(c.start_date)}(${dowOf(ymd(c.start_date))}) 출발` : '날짜 미정'} · 1박 2일</small></span>${ic('i-back')}</button>`).join('')}
+    ${x.w.map(w => row(x, w)).join('')}${mkBtn(x, x.c.length ? '' : 'pri')}</div></article>`).join('');
+  el.innerHTML = `${recoSeg()}${cards || `<div class="empty"><h3>아직 담은 곳이 없어요</h3><p>추천에서 하트를 누르면 여기에 모여요.<br>담은 곳으로 1박 2일 코스도 만들 수 있어요.</p></div>`}`;
+  bindReco(el);
+}
+function courseModal(o, old) {
+  needEdit(() => {
+    const n = wishes().filter(w => w.region_id === o.region_id).length;
+    modal(`<h3>${ic('i-route')}${esc(o.region)} 1박 2일 코스</h3>
+      <p style="margin:0 0 12px;font-size:14px;line-height:1.6">${n ? `담아 둔 ${n}곳을 넣고, 모자라면 대표 관광지로 채워요.` : '이 지역의 대표 관광지로 만들어요.'} 가까운 식당과 숙소도 함께 찾아요.</p>
+      <label class="fld"><span>출발 날짜(선택)</span><input type="date" id="crDate" min="${todayKst()}" value="${esc(old ? ymd(old.start_date) : '')}"><em>날짜를 넣으면 그날 열리는 축제만 넣고, 예보가 나온 날은 날씨도 보여요.</em></label>
+      <div class="btns"><button class="btn" id="mCancel">취소</button><button class="btn pri" id="mSave">${old ? '다시 만들기' : '코스 만들기'}</button></div>`);
+    $('#mCancel').onclick = closeModal;
+    $('#mSave').onclick = async e => {
+      const b = e.currentTarget, t = b.textContent; b.disabled = true; b.textContent = '만드는 중… 20초쯤 걸려요';
+      try {
+        const r = await apiPost('makeCourse', Object.assign({ start_date: $('#crDate').value, course_id: old ? old.course_id : '' }, o));
+        if (r.error) { toast(r.error === 'unknown action' ? 'Code.gs를 새 버전으로 배포해 주세요' : r.error); return; }
+        const list = S.data.courses || (S.data.courses = []), i = list.findIndex(c => c.course_id === r.course.course_id);
+        if (i >= 0) list[i] = r.course; else list.push(r.course);
+        closeModal(); if (S.tab === 'reco') renderReco(); openCourse(r.course);
+      } catch (err) { toast('코스를 만들지 못했어요. 잠시 뒤 다시 해 주세요.'); }
+      finally { b.disabled = false; b.textContent = t; }
+    };
+  });
+}
+const legMin = km => { const r = km * 1.35; return Math.max(3, Math.round((r <= 10 ? r / 25 : .4 + (r - 10) / 55) * 60 / 5) * 5); };   // 직선거리로 어림한 차 이동 시간(분)
+const minTxt = m => m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`;
+function openCourse(c) {
+  if (!c) return;
+  const v = safeJSON(c.json), days = v.days || [], start = ymd(c.start_date), pts = [];
+  let prev = null, n = 0;
+  if (S.map) { setTab('map'); clearRoute(); S.current = null; S.course = c; renderPins(false); }
+  const html = days.map((d, di) => {
+    const date = start ? addD(start, di) : '', w = date && ((R.whenData[c.region_key] || {}).wx || {})[date], col = DAYC[di];
+    let sum = 0;
+    const rows = d.stops.map((p, i) => {
+      const km = prev ? KM(prev, p) : 0, m = km > .3 ? legMin(km) : 0, a = prev; sum += m; prev = p; pts.push(p);
+      const main = p.t === 'spot' || p.t === 'fest', no = main ? ++n : 0;
+      if (S.map) {
+        if (a && km > .03) { const path = [LL(a.lat, a.lng), LL(p.lat, p.lng)]; S.route.push(M.seg(path, { color: '#fff', weight: 8, opacity: .9, z: 1, dash: 'solid' }), M.seg(path, { color: col, weight: 4, opacity: .95, z: 2, dash: 'solid' })); }
+        const e = document.createElement('button'); e.className = 'stop2 cr' + (main ? '' : ' sub'); e.style.setProperty('--c', col); e.style.setProperty('--s', main ? '32px' : '26px');
+        e.setAttribute('aria-label', p.name); e.innerHTML = `<span>${main ? no : ic(p.t === 'eat' ? 'k-식당' : 'k-숙소')}</span>`;
+        e.onclick = ev => { ev.stopPropagation(); setSheetMin(false); const r = document.querySelector(`[data-cr="${di}-${i}"]`); if (r) r.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+        S.stops.push(M.ov(LL(p.lat, p.lng), e, main ? 4 : 3));
+      }
+      const fest = p.t === 'fest' ? ` · ${mdOnly(p.s)} ~ ${mdOnly(p.e)}` : '';
+      return `${m ? `<div class="lg">차로 약 ${minTxt(m)}</div>` : ''}<div data-cr="${di}-${i}">${spRow(nmapUrl(p.t === 'fest' && p.addr ? p.addr : c.region + ' ' + p.name), p.img, p.t === 'eat' ? 'k-식당' : p.t === 'stay' ? 'k-숙소' : 'k-관광지', (main ? no + '. ' : '') + p.name,
+        `${esc(p.slot)}${main ? '' : p.t === 'eat' ? ' 식당 후보' : ' 후보'}${fest}${p.wish ? ' · 담은 곳' : ''}`, `<button class="hb rm" data-rm="${di}-${i}" aria-label="${esc(p.name)} 코스에서 빼기">${ic('i-x')}</button>`)}
+        ${(p.alts || []).length ? `<div class="alt">다른 후보 ${p.alts.map(q => `<a href="${esc(nmapUrl(c.region + ' ' + q.name))}" target="_blank" rel="noopener">${esc(q.name)}</a>`).join('')}</div>` : ''}</div>`;
+    }).join('');
+    return `<section class="cday" style="--c:${col}"><h4>${di + 1}일차${date ? ` · ${mdOnly(date)}(${dowOf(date)})` : ''}${sum ? `<small>이동 약 ${minTxt(sum)}</small>` : ''}</h4>
+      ${w ? `<p class="cw">${esc(w.s)}${w.p != null ? ` · 비·눈 확률 ${w.p}%` : ''}${w.hi != null ? ` · ${w.lo}~${w.hi}°` : ''}</p>` : ''}${d.text ? `<p class="ct">${esc(d.text)}</p>` : ''}${rows || '<p class="ct">남은 곳이 없어요.</p>'}</section>`;
+  }).join('');
+  const body = `<div class="sh-head"><div class="stamp" style="--c:${DAYC[0]}">${ic('i-route')}</div><div><h2>${esc(c.title)}</h2><div class="meta"><span>${ic('i-cal')}${start ? `${mdOnly(start)}(${dowOf(start)}) ~ ${mdOnly(addD(start, 1))}(${dowOf(addD(start, 1))})` : '날짜 미정'} · 1박 2일</span></div></div>
+    <button class="x" data-act="cx" aria-label="닫기">${ic('i-x')}</button></div><div class="more">${html}
+    ${(v.left || []).length ? `<p class="rc-src" style="text-align:left">이번 코스에 넣지 못한 곳: ${v.left.map(esc).join(', ')}</p>` : ''}
+    <p class="rc-src" style="text-align:left">이동 시간은 직선거리로 어림한 값이고, 집에서 오가는 시간은 빠져 있어요. 식당·숙소는 가까운 순서로 찾은 후보라 영업 여부와 예약을 꼭 확인하세요. 자료: 한국관광공사</p>
+    <div class="btns"><button class="btn" data-act="cre">${ic('i-refresh')}다시 만들기</button><button class="btn danger" data-act="cdel">${ic('i-trash')}코스 지우기</button></div>
+    <button class="btn dim" data-act="cback" style="width:100%">${ic('i-back')}가고 싶은 곳으로</button></div>`;
+  let box = $('#sheetBody');
+  if (S.map) { S.sheetMin = false; openSheet(body); box.scrollTop = 0; S.refit = () => fit(pts.map(p => LL(p.lat, p.lng)), $('#sheet').offsetHeight); S.refit(); setTimeout(() => { if (S.course === c && S.refit) S.refit(); }, 80); } else { modal(body); box = $('#modalBox'); }
+  const shut = () => { if (S.map) { closeSheet(); renderPins(true); } else closeModal(); }, toWish = () => { shut(); R.view = 'wish'; setTab('reco'); };
+  box.querySelector('[data-act="cx"]').onclick = shut;
+  box.querySelector('[data-act="cback"]').onclick = toWish;
+  box.querySelector('[data-act="cre"]').onclick = () => courseModal({ region_id: c.region_id, region: c.region, region_key: c.region_key }, c);
+  box.querySelector('[data-act="cdel"]').onclick = () => needEdit(() => {
+    modal(`<h3>${ic('i-trash')}코스를 지울까요?</h3><p style="margin:0 0 14px"><b>${esc(c.title)}</b><br><span style="color:var(--soft);font-size:13.5px">담아 둔 가고 싶은 곳은 그대로 남아요.</span></p>
+      <div class="btns"><button class="btn" id="mCancel">취소</button><button class="btn pri" id="mGo" style="background:#e5484d;border-color:#e5484d">지우기</button></div>`);
+    $('#mCancel').onclick = closeModal;
+    $('#mGo').onclick = e => run(e.currentTarget, 'deleteCourse', { course_id: c.course_id }, () => { toWish(); toast('코스를 지웠어요'); });
+  });
+  box.querySelectorAll('[data-rm]').forEach(b => { b.onclick = () => needEdit(async () => {
+    const [d, i] = b.dataset.rm.split('-').map(Number); b.disabled = true;
+    try {
+      const r = await apiPost('courseDrop', { course_id: c.course_id, day: d, i, name: days[d].stops[i].name });
+      if (r.error) { b.disabled = false; return toast(r.error); }
+      c.json = r.json; const y = $('#sheetBody').scrollTop; openCourse(c); $('#sheetBody').scrollTop = y; toast('코스에서 뺐어요');
+    } catch (e) { b.disabled = false; toast('저장하지 못했어요. 연결을 확인하세요.'); }
+  }); });
 }
 
 /* ---------- 결산 탭 (2026-12-25): 연도별 여행 기록 모음. 국내·국외 여행을 함께 셈 ---------- */
