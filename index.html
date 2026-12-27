@@ -335,6 +335,9 @@ main{position:relative;overflow:hidden}
 .crs span{flex:1}.crs b{display:block;font-size:14.5px;line-height:1.35}.crs small{color:var(--soft);font-size:12.5px}.crs>svg:first-child{color:var(--acc)}.crs>svg:last-child{width:16px;height:16px;transform:rotate(180deg);color:var(--soft)}
 .cday{margin:0 0 18px}.cday h4{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font-size:16px}.cday h4::before{content:'';width:11px;height:11px;border-radius:50%;background:var(--c)}.cday h4 small{margin-left:auto;color:var(--soft);font-weight:600;font-size:12.5px}
 .cday .cw,.cday .ct{margin:0 0 8px;font-size:14px;line-height:1.6}.cday .cw{color:var(--soft);font-size:13px}
+.hmr{display:flex;align-items:center;gap:10px;margin:6px 0;padding:10px 12px;border-radius:12px;background:var(--line);font-size:14px}.hmr svg{width:18px;height:18px;flex:none}.hmr span{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}.hmr small{color:var(--soft);font-size:12.5px}
+.spw b.clk{display:inline!important;font-size:inherit!important;margin:0}
+.cwarn{margin:0 0 14px;padding:11px 13px;border-radius:12px;border:1px solid var(--acc);font-size:13.5px;line-height:1.6}
 .lg{font-size:12px;color:var(--soft);padding:3px 0 3px 58px;border-top:1px solid var(--line)}.lg+div .spw{border-top:0}
 .alt{font-size:12.5px;color:var(--soft);padding:0 0 9px 57px;line-height:1.9}.alt a{color:var(--ink);margin-left:8px;text-underline-offset:3px}
 .stop2.cr svg.i{width:14px;height:14px}
@@ -490,7 +493,7 @@ const CONFIG = {
 };
 const VERSION = '3.0 (2026-12-25)';
 // 같은 파일 하나로 두 앱: 주소에 ?m=world가 있으면 국외판(Google 지도·나라 목록), 없으면 국내판(카카오맵)
-const APP_VER = '6.3.0';                                     // 설정 탭 맨 아래에 표시(새 파일이 반영됐는지 확인용)
+const APP_VER = '6.4.0';                                     // 설정 탭 맨 아래에 표시(새 파일이 반영됐는지 확인용)
 const WORLD = new URLSearchParams(location.search).get('m') === 'world' || new URLSearchParams(String(location.hash).slice(1)).get('m') === 'world';
 const PRE = WORLD ? 'w_' : '';                                   // 앱 이름·아이콘 설정 키(국외판은 w_)
 const LS_APP = WORLD ? 'ftm_app_w' : 'ftm_app';
@@ -1353,7 +1356,7 @@ function visitedSgg(list) {                                // {code: {f, trips, 
 const RTH = { NA: '자연', HS: '역사', VE: '문화', EX: '체험', LS: '레저' };
 const RDIST = [['', '거리 전체', 0, 9999], ['a', '100km 안', 0, 100], ['b', '100~200km', 100, 200], ['c', '200km 넘게', 200, 9999]];
 const RWHEN = [['', '언제든'], ['we', '주말에 갈 곳'], ['wd', '평일에 갈 곳']];
-const R = { view: '', nights: 1, base: null, theme: '', when: '', whenData: {}, dist: '', page: 0, detail: {}, err: '', busy: false };
+const R = { view: '', nights: 1, leave: 9, back: 20, base: null, theme: '', when: '', whenData: {}, dist: '', page: 0, detail: {}, err: '', busy: false };
 function openReco() {
   renderReco();
   if (R.base || R.busy) return;
@@ -1569,40 +1572,57 @@ function courseModal(o, old) {
   needEdit(() => {
     const n = wishes().filter(w => w.region_id === o.region_id).length;
     let nt = old ? Math.max(0, SPAN.indexOf(spanOf(old))) : R.nights;
+    const op = (old && safeJSON(old.json).plan) || { s: R.leave, e: R.back };
+    const hours = (a, z, on) => Array.from({ length: z - a + 1 }, (_, i) => a + i).map(h => `<option value="${h}"${h === on ? ' selected' : ''}>${clk(h * 60)}</option>`).join('');
     const eatTxt = () => nt ? '가까운 식당과 숙소도 함께 찾아요.' : '가까운 점심 식당도 함께 찾아요.';
     modal(`<h3>${ic('i-route')}${esc(o.region)} 코스</h3>
       <div class="seg" id="crSpan" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px">${SPAN.map((t, i) => `<button data-n="${i}" class="${i === nt ? 'on' : ''}" aria-pressed="${i === nt}">${t}</button>`).join('')}</div>
       <p style="margin:0 0 12px;font-size:14px;line-height:1.6">${n ? `담아 둔 ${n}곳을 넣고, 모자라면 대표 관광지로 채워요.` : '이 지역의 대표 관광지로 만들어요.'} <span id="crEat">${eatTxt()}</span></p>
       <label class="fld"><span>출발 날짜(선택)</span><input type="date" id="crDate" min="${todayKst()}" value="${esc(old ? ymd(old.start_date) : '')}"><em>날짜를 넣으면 그날 열리는 축제만 넣고, 예보가 나온 날은 날씨도 보여요.</em></label>
+      <div class="two"><label class="fld"><span>첫날 집에서 출발</span><select id="crLeave">${hours(5, 14, op.s)}</select></label><label class="fld"><span id="crBackL"></span><select id="crBack">${hours(15, 24, op.e)}</select></label></div>
+      <p style="margin:0 0 14px;font-size:12.5px;line-height:1.55;color:var(--soft)">집에서 오가는 시간을 빼고 남는 시간에 맞춰 들를 곳 수를 정해요.</p>
       <div class="btns"><button class="btn" id="mCancel">취소</button><button class="btn pri" id="mSave">${old ? '다시 만들기' : '코스 만들기'}</button></div>`);
+    const backL = () => { $('#crBackL').textContent = nt ? '마지막 날 집 도착' : '집에 도착'; }; backL();
     $('#mCancel').onclick = closeModal;
-    $('#crSpan').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; nt = Number(b.dataset.n); $('#crSpan').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); $('#crEat').textContent = eatTxt(); };
+    $('#crSpan').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; nt = Number(b.dataset.n); $('#crSpan').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); $('#crEat').textContent = eatTxt(); backL(); };
     $('#mSave').onclick = async e => {
-      const b = e.currentTarget, t = b.textContent, want = nt; R.nights = nt; b.disabled = true; b.textContent = '만드는 중… 20초쯤 걸려요';
+      const b = e.currentTarget, t = b.textContent, want = nt, leave = Number($('#crLeave').value), back = Number($('#crBack').value); Object.assign(R, { nights: nt, leave, back }); b.disabled = true; b.textContent = '만드는 중… 20초쯤 걸려요';
       try {
-        const r = await apiPost('makeCourse', Object.assign({ nights: want, start_date: $('#crDate').value, course_id: old ? old.course_id : '' }, o));
+        const r = await apiPost('makeCourse', Object.assign({ nights: want, leave, back, start_date: $('#crDate').value, course_id: old ? old.course_id : '' }, o));
         if (r.error) { toast(r.error === 'unknown action' ? 'Code.gs를 새 버전으로 배포해 주세요' : r.error); return; }
         const list = S.data.courses || (S.data.courses = []), i = list.findIndex(c => c.course_id === r.course.course_id);
         if (i >= 0) list[i] = r.course; else list.push(r.course);
+        if (safeJSON(r.course.json).plan) r.course.live = 1; else r.course.stale = 1;   // plan이 없으면 예전 Code.gs가 만든 코스
         closeModal(); if (S.tab === 'reco') renderReco(); openCourse(r.course);
-        if (spanOf(r.course) !== SPAN[want]) toast('기간을 고르려면 Code.gs를 새 버전으로 배포해 주세요');
       } catch (err) { toast('코스를 만들지 못했어요. 잠시 뒤 다시 해 주세요.'); }
       finally { b.disabled = false; b.textContent = t; }
     };
   });
 }
-const legMin = km => { const r = km * 1.35; return Math.max(3, Math.round((r <= 10 ? r / 25 : .4 + (r - 10) / 55) * 60 / 5) * 5); };   // 직선거리로 어림한 차 이동 시간(분)
+const legMin = km => { const r = km <= 30 ? km * 1.35 : 40.5 + (km - 30) * 1.22; return Math.max(5, Math.round((Math.min(r, 10) / 25 + Math.min(Math.max(r - 10, 0), 20) / 50 + Math.max(r - 30, 0) / 85) * 60 / 5) * 5); };   // 직선거리로 어림한 차 이동 시간(분). Code.gs legMin_와 같은 식
+const clk = m => { if (m === 720) return '낮 12시'; const d = m >= 1440 && m % 1440 ? '다음 날 ' : '', h = Math.floor(m / 60) % 24, n = m % 60; return m === 1440 ? '밤 12시' : `${d}${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${n ? ` ${n}분` : ''}`; };
+async function courseLive(c) {                               // 집에서 오가는 실제 도로 시간을 새로 받아 화면만 고침(저장하지 않는 자료)
+  if (c.live || !safeJSON(c.json).plan) return;
+  c.live = 1;
+  try {
+    const r = await apiGet({ action: 'courseTime', token: S.token, id: c.course_id });
+    if (!r.json || !courses().includes(c)) return;
+    c.json = r.json;
+    if (S.course === c) { const y = $('#sheetBody').scrollTop, min = S.sheetMin; openCourse(c); $('#sheetBody').scrollTop = y; if (min) setSheetMin(true); }
+  } catch (e) { c.live = 0; }
+}
 const minTxt = m => m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`;
+const homeRow = (P, k) => `<div class="hmr">${ic('i-route')}<span>${k === 'out' ? `<b>${clk(P.s * 60)} 집에서 출발</b>` : `<b>${clk(P.in)}쯤 집 도착</b>`}<small>${P.by === 'jeju' ? '비행기로 공항 이동까지' : P.by ? '차와 배로' : '차로'} 약 ${minTxt(k === 'out' ? P.out : P.back)}</small></span></div>`;
 function openCourse(c) {
   if (!c) return;
-  const v = safeJSON(c.json), days = v.days || [], start = ymd(c.start_date), pts = [];
+  const v = safeJSON(c.json), P = v.plan, days = v.days || [], start = ymd(c.start_date), pts = [];
   let prev = null, n = 0;
   if (S.map) { setTab('map'); clearRoute(); S.current = null; S.course = c; renderPins(false); }
   const html = days.map((d, di) => {
     const date = start ? addD(start, di) : '', w = date && ((R.whenData[c.region_key] || {}).wx || {})[date], col = DAYC[di % DAYC.length];
     let sum = 0;
     const rows = d.stops.map((p, i) => {
-      const km = prev ? KM(prev, p) : 0, m = km > .3 ? legMin(km) : 0, a = prev; sum += m; prev = p; pts.push(p);
+      const km = prev ? KM(prev, p) : 0, first = P && !prev, m = P ? p.m || 0 : km > .3 ? legMin(km) : 0, a = prev; sum += m; prev = p; pts.push(p);
       const main = p.t === 'spot' || p.t === 'fest', no = main ? ++n : 0;
       if (S.map) {
         if (a && km > .03) { const path = [LL(a.lat, a.lng), LL(p.lat, p.lng)]; S.route.push(M.seg(path, { color: '#fff', weight: 8, opacity: .9, z: 1, dash: 'solid' }), M.seg(path, { color: col, weight: 4, opacity: .95, z: 2, dash: 'solid' })); }
@@ -1612,19 +1632,22 @@ function openCourse(c) {
         S.stops.push(M.ov(LL(p.lat, p.lng), e, main ? 4 : 3));
       }
       const fest = p.t === 'fest' ? ` · ${mdOnly(p.s)} ~ ${mdOnly(p.e)}` : '';
-      return `${m ? `<div class="lg">차로 약 ${minTxt(m)}</div>` : ''}<div data-cr="${di}-${i}">${spRow(nmapUrl(p.t === 'fest' && p.addr ? p.addr : c.region + ' ' + p.name), p.img, p.t === 'eat' ? 'k-식당' : p.t === 'stay' ? 'k-숙소' : 'k-관광지', (main ? no + '. ' : '') + p.name,
-        `${esc(p.slot)}${main ? '' : p.t === 'eat' ? ' 식당 후보' : p.same ? ' · 전날과 같은 곳' : ' 후보'}${fest}${p.wish ? ' · 담은 곳' : ''}`, `<button class="hb rm" data-rm="${di}-${i}" aria-label="${esc(p.name)} 코스에서 빼기">${ic('i-x')}</button>`)}
+      return `${first ? homeRow(P, 'out') : m ? `<div class="lg">차로 약 ${minTxt(m)}</div>` : ''}<div data-cr="${di}-${i}">${spRow(nmapUrl(p.t === 'fest' && p.addr ? p.addr : c.region + ' ' + p.name), p.img, p.t === 'eat' ? 'k-식당' : p.t === 'stay' ? 'k-숙소' : 'k-관광지', (main ? no + '. ' : '') + p.name,
+        `${P && p.at ? `<b class="clk">${clk(p.at)}</b> ` : ''}${P && main ? '도착' : esc(p.slot)}${main ? '' : p.t === 'eat' ? ' 식당 후보' : p.same ? ' · 전날과 같은 곳' : ' 후보'}${fest}${p.wish ? ' · 담은 곳' : ''}`, `<button class="hb rm" data-rm="${di}-${i}" aria-label="${esc(p.name)} 코스에서 빼기">${ic('i-x')}</button>`)}
         ${(p.alts || []).length ? `<div class="alt">다른 후보 ${p.alts.map(q => `<a href="${esc(nmapUrl(c.region + ' ' + q.name))}" target="_blank" rel="noopener">${esc(q.name)}</a>`).join('')}</div>` : ''}</div>`;
-    }).join('');
+    }).join('') + (P && prev && di === days.length - 1 ? homeRow(P, 'back') : '');
+    if (P && di === days.length - 1) sum += P.back || 0;
     return `<section class="cday" style="--c:${col}"><h4>${di + 1}일차${date ? ` · ${mdOnly(date)}(${dowOf(date)})` : ''}${sum ? `<small>이동 약 ${minTxt(sum)}</small>` : ''}</h4>
       ${w ? `<p class="cw">${esc(w.s)}${w.p != null ? ` · 비·눈 확률 ${w.p}%` : ''}${w.hi != null ? ` · ${w.lo}~${w.hi}°` : ''}</p>` : ''}${d.text ? `<p class="ct">${esc(d.text)}</p>` : ''}${rows || '<p class="ct">남은 곳이 없어요.</p>'}</section>`;
   }).join('');
+  const drive = P ? P.out + P.back : 0, over = P ? P.in - P.e * 60 : 0, tight = P && prev && (over > 30 || (days.length === 1 && drive >= 300));
   const body = `<div class="sh-head"><div class="stamp" style="--c:${DAYC[0]}">${ic('i-route')}</div><div><h2>${esc(c.title)}</h2><div class="meta"><span>${ic('i-cal')}${start ? [...new Set([start, addD(start, days.length - 1)])].map(d => `${mdOnly(d)}(${dowOf(d)})`).join(' ~ ') : '날짜 미정'} · ${spanOf(c)}</span></div></div>
-    <button class="x" data-act="cx" aria-label="닫기">${ic('i-x')}</button></div><div class="more">${html}
+    <button class="x" data-act="cx" aria-label="닫기">${ic('i-x')}</button></div><div class="more">${c.stale ? '<p class="cwarn"><b>서버(Code.gs)가 예전 버전이에요.</b> 고른 기간과 집에서 오가는 시간이 반영되지 않았어요. Apps Script에서 배포 › 배포 관리 › 연필 › 버전 <b>새 버전</b> › 배포를 누른 뒤 다시 만들어 주세요.</p>' : ''}${tight ? `<p class="cwarn">${over > 30 ? `집에 ${clk(P.in)}쯤 도착해, 정한 시각(${clk(P.e * 60)})보다 늦어요.` : `오가는 데만 약 ${minTxt(drive)} 걸려요.`} ${days.length < 3 ? `${SPAN[days.length]}로 다시 만들면 여유가 생겨요.` : '출발을 당기거나 한 곳을 빼 보세요.'}</p>` : ''}${html}
     ${(v.left || []).length ? `<p class="rc-src" style="text-align:left">이번 코스에 넣지 못한 곳: ${v.left.map(esc).join(', ')}</p>` : ''}
-    <p class="rc-src" style="text-align:left">이동 시간은 직선거리로 어림한 값이고, 집에서 오가는 시간은 빠져 있어요. 식당·숙소는 가까운 순서로 찾은 후보라 영업 여부와 예약을 꼭 확인하세요. 자료: 한국관광공사</p>
+    <p class="rc-src" style="text-align:left">${!P ? '이동 시간은 직선거리로 어림한 값이고, 집에서 오가는 시간은 빠져 있어요. 다시 만들기를 누르면 넣을 수 있어요.' : (P.src === 'kakao' ? `집에서 오가는 시간은 카카오모빌리티 길찾기의 ${P.day ? `다음 토요일(${mdOnly(P.day)}) 기준 ` : ''}예상값이고, 나머지 이동 시간은 직선거리로 어림했어요.` : '이동 시간은 모두 직선거리로 어림한 값이에요.') + (P.home ? '' : ' 설정 탭에 집 좌표가 없어 서울시청에서 출발하는 것으로 계산했어요.') + ' 머무는 시간은 한 곳에 60~90분으로 잡았어요.'} 식당·숙소는 가까운 순서로 찾은 후보라 영업 여부와 예약을 꼭 확인하세요. 자료: 한국관광공사</p>
     <div class="btns"><button class="btn" data-act="cre">${ic('i-refresh')}다시 만들기</button><button class="btn danger" data-act="cdel">${ic('i-trash')}코스 지우기</button></div>
     <button class="btn dim" data-act="cback" style="width:100%">${ic('i-back')}가고 싶은 곳으로</button></div>`;
+  courseLive(c);
   let box = $('#sheetBody');
   if (S.map) { S.sheetMin = false; openSheet(body); box.scrollTop = 0; S.refit = () => fit(pts.map(p => LL(p.lat, p.lng)), $('#sheet').offsetHeight); S.refit(); setTimeout(() => { if (S.course === c && S.refit) S.refit(); }, 80); } else { modal(body); box = $('#modalBox'); }
   const shut = () => { if (S.map) { closeSheet(); renderPins(true); } else closeModal(); }, toWish = () => { shut(); R.view = 'wish'; setTab('reco'); };
@@ -1642,7 +1665,7 @@ function openCourse(c) {
     try {
       const r = await apiPost('courseDrop', { course_id: c.course_id, day: d, i, name: days[d].stops[i].name });
       if (r.error) { b.disabled = false; return toast(r.error); }
-      c.json = r.json; const y = $('#sheetBody').scrollTop; openCourse(c); $('#sheetBody').scrollTop = y; toast('코스에서 뺐어요');
+      c.json = r.json; c.live = 0; const y = $('#sheetBody').scrollTop; openCourse(c); $('#sheetBody').scrollTop = y; toast('코스에서 뺐어요');
     } catch (e) { b.disabled = false; toast('저장하지 못했어요. 연결을 확인하세요.'); }
   }); });
 }
@@ -1957,7 +1980,7 @@ function renderSettings() {
       <div class="kv"><span>${M.name}</span><span class="${S.map ? 'ok' : 'no'}">${S.map ? '연결됨' : '연결 안 됨'}</span></div>
       <div class="kv"><span>버전</span><span>${VERSION}</span></div>
       <button class="btn dim" id="sOut" style="width:100%;margin-top:10px">이 기기에서 연결 끊기</button></div>
-    <p class="d" id="ver" style="text-align:center;margin:14px 0 4px">화면 버전 ${APP_VER}</p>`;
+    <p class="d" id="ver" style="text-align:center;margin:14px 0 4px">화면 버전 ${APP_VER}${S.data ? ` · 서버 버전 ${esc(S.data.ver || '6.3 이하')}` : ''}</p>`;
   updatePreview();
   $('#setBody').querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { d.app_color = b.dataset.c; renderSettingsKeep(); }; });
   $('#setBody').querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { d.app_icon = b.dataset.i; d.app_icon_img = ''; renderSettingsKeep(); }; });
