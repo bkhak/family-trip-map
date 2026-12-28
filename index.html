@@ -493,7 +493,7 @@ const CONFIG = {
 };
 const VERSION = '3.0 (2026-12-25)';
 // 같은 파일 하나로 두 앱: 주소에 ?m=world가 있으면 국외판(Google 지도·나라 목록), 없으면 국내판(카카오맵)
-const APP_VER = '6.4.0';                                     // 설정 탭 맨 아래에 표시(새 파일이 반영됐는지 확인용)
+const APP_VER = '6.5.0';                                     // 설정 탭 맨 아래에 표시(새 파일이 반영됐는지 확인용)
 const WORLD = new URLSearchParams(location.search).get('m') === 'world' || new URLSearchParams(String(location.hash).slice(1)).get('m') === 'world';
 const PRE = WORLD ? 'w_' : '';                                   // 앱 이름·아이콘 설정 키(국외판은 w_)
 const LS_APP = WORLD ? 'ftm_app_w' : 'ftm_app';
@@ -551,6 +551,7 @@ function readLink(text) {
 function boot() {
   const { t, k } = readLink(location.hash ? location.href : '');
   S.albumWant = new URLSearchParams(String(location.hash).slice(1)).get('album') || '';   // Safari에서 앨범 바로 열기
+  S.goWant = new URLSearchParams(String(location.hash).slice(1)).get('go') || '';   // 위젯을 눌러 들어온 화면(stat·reco·wish·trip:ID·course:ID)
   if (t) LS.set('ftm_token', t);
   if (k) LS.set('ftm_edit', k);
   S.token = LS.get('ftm_token');
@@ -599,9 +600,20 @@ async function load(keepView) {
       if (t && S.map) openTrip(t, false); else closeSheet();
     }
     if (S.tab === 'connect') setTab('map');
+    if (S.goWant) { const g = S.goWant; S.goWant = ''; goTo(g); }
   } catch (e) {
     toast('서버에 연결하지 못했습니다. 웹 앱 주소와 배포를 확인하세요.');
   } finally { $('#btnReload').classList.remove('spin'); }
+}
+
+function goTo(g, n = 0) {                                    // 위젯에서 누른 자리로. 지도가 필요한 화면은 지도가 뜰 때까지 최대 5초 기다림
+  const id = g.slice(g.indexOf(':') + 1);
+  if (g === 'stat') return setTab('stat');
+  if (g === 'reco' || g === 'wish') { if (!WORLD) { R.view = g === 'wish' ? 'wish' : ''; setTab('reco'); } return; }
+  if (!/^(trip|course):/.test(g)) return;
+  if (!S.map && n < 20) return setTimeout(() => goTo(g, n + 1), 250);
+  if (g.startsWith('trip:')) { const t = S.data.trips.find(x => x.trip_id === id); if (t) openTrip(t); }
+  else openCourse(courses().find(c => c.course_id === id));
 }
 
 /* ---------- 계산 도우미 ---------- */
@@ -1979,6 +1991,7 @@ function renderSettings() {
       <div class="kv"><span>여행 데이터</span><span>${S.data ? `${S.data.trips.length}개 여행 · ${S.data.places.length}개 장소${WORLD ? ` · ${visited().size}개국` : ''}` : '–'}</span></div>
       <div class="kv"><span>${M.name}</span><span class="${S.map ? 'ok' : 'no'}">${S.map ? '연결됨' : '연결 안 됨'}</span></div>
       <div class="kv"><span>버전</span><span>${VERSION}</span></div>
+      ${WORLD ? '' : `<button class="btn" id="sWidget" style="width:100%;margin-top:10px">${ic('i-phone')}위젯 연결 링크 복사</button>`}
       <button class="btn dim" id="sOut" style="width:100%;margin-top:10px">이 기기에서 연결 끊기</button></div>
     <p class="d" id="ver" style="text-align:center;margin:14px 0 4px">화면 버전 ${APP_VER}${S.data ? ` · 서버 버전 ${esc(S.data.ver || '6.3 이하')}` : ''}</p>`;
   updatePreview();
@@ -1993,6 +2006,11 @@ function renderSettings() {
   }, () => { S.draft = null; toast('저장했어요. 홈 화면 아이콘은 다시 추가해야 바뀌어요.'); })); };
   $('#sKeySave').onclick = () => saveEditKey($('#sKey').value);
   $('#sKeyDel').onclick = () => { S.edit = ''; S.editName = ''; LS.set('ftm_edit', ''); LS.set('ftm_edit_name', ''); renderSettings(); toast('편집 키를 지웠어요'); };
+  if ($('#sWidget')) $('#sWidget').onclick = async () => {   // Scriptable 위젯이 읽는 링크: 이 페이지 주소 + 보기 토큰 + 웹 앱 주소
+    const u = `${location.origin}${location.pathname}#t=${encodeURIComponent(S.token)}&api=${encodeURIComponent(CONFIG.API)}`;
+    try { await navigator.clipboard.writeText(u); toast('복사했어요. Scriptable에서 위젯 스크립트를 실행하세요'); }
+    catch (e) { prompt('아래 링크를 복사하세요', u); }
+  };
   $('#sOut').onclick = () => { ['ftm_token', 'ftm_edit', 'ftm_edit_name', 'ftm_app', 'ftm_app_w'].forEach(k => LS.set(k, '')); location.hash = ''; location.reload(); };
 }
 function otherUrl() {                                       // 같은 주소에서 ?m=world만 붙이거나 뗌. 토큰도 함께 넘김
